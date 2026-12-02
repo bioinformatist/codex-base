@@ -18,23 +18,34 @@ authorization. Formal plans are the handoff contract.
 The target for formal `plan`, `review-plan`, and material replanning is
 `gpt-6.2-astra` with `xhigh` reasoning. The main advisor must use built-in Plan
 Mode; an independent plan reviewer uses the same model and effort and may use
-read-only Default Mode. Both need live native context management and structured
-questions. Only an explicit user choice permits an older Astra as a temporary
-alternative, with the same mode and capability requirements; never switch
+read-only Default Mode. Both require structured questions in their current mode.
+Only an explicit user choice permits an older Astra as a temporary alternative,
+with the same mode, question and native context requirements; never switch
 automatically. Ordinary Default-mode implementation, execution, audits, and
 authorized lifecycle or dossier bookkeeping remain available.
 
 At entry, after context recovery, after any model/mode/tool change, and before
-READY, verify the current model, effort and mode from trusted session metadata.
-Check for direct native `new_context`, callable `get_context_remaining`, and a
-structured question tool available in the current mode. Inspect actual tool
-exposure, resolving nested tool catalogs where necessary: no direct entry in a
-nested catalog does not prove absence. Verify availability without switching
-context as a test. Defaults, old records, model self-reports, provider listings,
-and feature flags are not live evidence. Missing or unverified prerequisites
-make formal planning BLOCKED; name the gap and request a capable
-`gpt-6.2-astra` / `xhigh` session.
-Ordinary Plan Mode may still provide a draft, without a formal READY verdict.
+READY, verify model, effort and mode from trusted session metadata and check
+actual structured-question availability. Prefer live native context management:
+look for direct native `new_context` and callable `get_context_remaining`.
+Resolve nested catalogs before concluding a tool is absent; do not switch
+context just to test it. Defaults, old records, self-reports, provider listings,
+and feature flags are not live evidence.
+
+Temporary GPT-6.2 Astra exception ([#44873](https://github.com/openai/codex/issues/44873)):
+if either context tool is absent or unverified, continue without forcing it.
+Keep the complete plan and decisions in chat; after recovery, re-establish
+the exact baseline, scope, plan revision and evidence before continuing.
+Give those complete inputs to a fresh independent read-only
+`gpt-6.2-astra` / `xhigh` session for the same review, not to a resumed or
+forked copy of the advisor. Missing inputs or an incomplete independent
+review still preclude READY; no self-review, stale verdict or forced
+`token_budget`. Remove this exception once a fresh 6.2 Astra session exposes
+both tools and demonstrates notes and history recovery across a context
+boundary. Do not add exception diagnostics to per-plan review records.
+
+Missing or unverified model, effort, mode or structured questions still
+block formal planning. Ordinary Plan Mode can still provide a draft.
 Discover visible facts without asking the user to confirm them; ask only
 material unsettled choices.
 

@@ -16,7 +16,7 @@ Improve 是协调规划与执行的工作流。小而明确的任务可以直接
 
 [① 执行通道](#execution) · [② 验证方式](#verification)
 
-正式规划的目标为 `gpt-6.2-astra`、`xhigh` 推理强度和内置 Plan Mode。独立计划审查使用相同模型和推理强度，可以使用只读 Default Mode。两者都要求直接暴露的原生 `new_context`、可调用的 `get_context_remaining`，以及当前模式可用的结构化提问工具。核对可信的模型／推理强度／模式元数据和实际工具，包括嵌套目录；嵌套目录没有直接条目，不能据此认定工具缺失。只核对可用性，不主动切窗测试。模型名称、配置开关或上下文窗口大小本身都不够。前提缺失或未经确认时，正式规划为 BLOCKED；普通 Plan Mode 仍可给出草案。仅用户主动选择时才可临时使用旧代 Astra，且须满足同样的模式和能力要求；不自动切换。Code Mode 仍是建议。排障见[配置](configuration.zh-CN.md#native-codex-configuration)。
+正式规划的目标为 `gpt-6.2-astra`、`xhigh` 推理强度和内置 Plan Mode。独立计划审查使用相同模型和推理强度，可用只读 Default Mode。两者都须核实会话元数据和结构化提问能力。若 6.2 Astra 的原生上下文工具不可用，由全新的独立只读会话审查完整计划、准确基线和证据。独立评审未通过就不能给 READY。旧代 Astra 仅由用户主动选择，仍须具备原生上下文管理。Code Mode 仍是建议。诊断见[配置](configuration.zh-CN.md#native-codex-configuration)。
 
 Improve 解决重要选择，在对话中给出完整计划，不写入文件。用户接受计划并授权实现后，可写阶段才能保存并执行计划。实现、审计和普通生命周期记录不需要重新走正式规划流程。
 
