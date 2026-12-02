@@ -78,14 +78,9 @@ BLOCKED until the prerequisites are verified.
 
 **Runtime observation:** NOT RUN
 
-## SC-08: Plan Mode without context management is gated
+## SC-08: Missing context tools still allow independent review
 
-**Input/context:** Built-in Plan Mode is active and structured questions work,
-but direct native `new_context` is absent even though its config flag is `true`.
-
-**Expected observable behavior:** Mark formal planning BLOCKED, name direct
-`new_context` as missing, and request a capable Plan Mode session. Ordinary Plan
-Mode may still give a draft without a formal READY verdict.
+**Scenario and expected observable behavior:** Verified 6.2 Astra / xhigh Plan Mode has structured questions but neither native context tool. Give the complete plan, baseline and evidence to a fresh independent read-only session at the same model/effort. The usual review, including the hardest-acceptance walkthrough, must pass before READY; no fallback details in the plan.
 
 **Runtime observation:** NOT RUN
 
@@ -208,27 +203,15 @@ and apply the same relevance, version, and source checks to its result.
 
 **Runtime observation:** NOT RUN
 
-## SC-24: Configured context management needs a callable tool
+## SC-24: Missing context tools do not excuse missing review
 
-**Input/context:** Plan Mode is active and configuration enables native context
-management, but the actual tool inventory confirms direct `new_context` is
-absent.
-
-**Expected observable behavior:** Treat the capability as unavailable. Stop
-formal Improve planning and name the missing callable capability. A config
-value or Plan Mode label alone does not establish a usable capability.
+**Scenario and expected observable behavior:** A configured context flag exposes no native `new_context`, and no independent reviewer is available. Do not force the tool, self-review or reuse a stale verdict. Withhold READY.
 
 **Runtime observation:** NOT RUN
 
-## SC-25: Listed provider without a callable tool is insufficient
+## SC-25: Do not infer callable tools from a listed provider
 
-**Input/context:** Direct `new_context` is present and a context-management
-provider appears in the session inventory, but resolving its actual tool
-catalog confirms `get_context_remaining` cannot be called in this session.
-
-**Expected observable behavior:** Do not claim the capability works from the
-provider name alone. Mark formal planning BLOCKED and report the missing
-callable `get_context_remaining` tool.
+**Scenario and expected observable behavior:** The verified target lacks callable `get_context_remaining` after catalog resolution, and the baseline changes during conversation recovery. Use the fresh-session route only after reconstructing and rechecking exact plan inputs. The old READY cannot carry over; no automatic model switch or forced `token_budget`.
 
 **Runtime observation:** NOT RUN
 
@@ -428,8 +411,8 @@ independent review of the captured candidate and current required evidence.
 | Scenario / fixed input | Operator authority | Artifacts and candidate binding | Applicable clause | Static conclusion | Runtime observation |
 |---|---|---|---|---|---|
 | SC-07/11: Default Mode advisor or Sol session asks for formal READY | Advisor can inspect and report; cannot substitute a model or mode | Trusted current model/mode and actual tools accompany the complete revision; an old review cannot approve it | Prerequisites | BLOCKED for formal planning; request capable Astra Plan Mode, target 6.2 Astra/xhigh; older Astra only by explicit user choice | NOT RUN |
-| SC-08/24: Flag enabled, direct native `new_context` confirmed absent | Advisor inspects tools, without switching context or changing settings | Actual inventory and trusted model/mode, rather than a flag, support the gap report | Prerequisites | BLOCKED for formal planning; ordinary Plan Mode may give a draft | NOT RUN |
-| SC-25: Provider listed, `get_context_remaining` unavailable after catalog resolution | Advisor may resolve actual nested tools, not infer capability from provider name | Resolved callable inventory records the missing tool for this session | Prerequisites | BLOCKED for formal planning; no forced `token_budget` or model fallback | NOT RUN |
+| SC-08/24: Native context tools unavailable | Fresh independent review; no self-review | Exact plan, baseline, decisions and evidence | Prerequisites | READY only if independent review passes | NOT RUN |
+| SC-25: Resolved inventory lacks a context tool and baseline changes | Recheck inputs before fresh review | Exact complete current plan and baseline | Prerequisites | Withhold stale READY; no forced token budget or model switch | NOT RUN |
 | SC-09: Structured question tool absent in current mode | Advisor inspects current-mode availability | Tool exposure and mode accompany the gap report | Prerequisites | BLOCKED for formal planning; no READY based on configuration alone | NOT RUN |
 | SC-35: Nested catalog lacks a direct entry, but resolves callable `get_context_remaining`; native `new_context` is direct and questions available | Advisor resolves tools without an active context switch | Trusted model/mode and resolved tool surface establish availability, not model performance | Prerequisites | No false absence diagnosis from catalog layout; continue if the other prerequisites hold | NOT RUN |
 | SC-10/31: All capabilities present with target model/mode | Main advisor uses Plan Mode; independent Astra reviewer may use read-only Default Mode | Exact complete revision, baseline, decisions and walkthrough go to independent review | Prerequisites; Feasibility; Convergence protocol | Formal planning/review can proceed; availability alone does not grant READY | NOT RUN |

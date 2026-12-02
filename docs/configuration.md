@@ -45,11 +45,11 @@ native role files. Schema validity does not prove live tool availability.
 
 For formal planning diagnostics, read the current model and mode from trusted session metadata, then inspect the actual tools:
 
-- Native `new_context` must be directly exposed; do not invoke it just to test a context switch.
-- `get_context_remaining` must be callable. Resolve nested tool catalogs before concluding it is missing; lack of a direct entry there is insufficient.
+- Native `new_context` is exposed directly when available; do not invoke it just to test a context switch.
+- `get_context_remaining` is callable when available. Resolve nested tool catalogs before concluding it is missing; lack of a direct entry there is insufficient.
 - A structured question tool must be available in the current mode.
 
-An enabled flag or model-catalog capability marker cannot replace these checks. Missing or unverified prerequisites make formal Improve planning BLOCKED, while ordinary Plan Mode can provide a draft. The target remains `gpt-6.2-astra` / `xhigh`; an older Astra is a temporary alternative only when the user explicitly chooses it and that session meets the mode and capability requirements. Do not automatically switch models, force `token_budget`, or run subscription-consuming capability experiments. Observe runtime behavior during otherwise required normal work and label unobserved behavior `NOT RUN`.
+Flags and catalog entries do not establish live capability. If either context tool is unavailable on verified `gpt-6.2-astra` / `xhigh`, use a fresh independent read-only reviewer with the complete plan at its exact baseline. Model, effort, mode and structured questions remain required. Older Astra requires explicit user choice and live native context management. Do not switch models automatically, force `token_budget`, or launch a subscription-consuming capability experiment. Observe otherwise required work and mark unobserved behavior `NOT RUN`.
 
 <a id="codex-package-selection"></a>
 
