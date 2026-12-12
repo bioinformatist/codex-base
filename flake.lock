@@ -3,16 +3,16 @@
     "codex-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1794968908,
-        "narHash": "sha256-iJkH0tknBE/+bAWWKDiG9rLfuj0KDcSHDa91Offd7R8=",
+        "lastModified": 1797024529,
+        "narHash": "sha256-+F6+o65JDjYEDPFZ0GNbDdnQuarpK1mVULhpjVS+3P0=",
         "owner": "openai",
         "repo": "codex",
-        "rev": "29eb79e9866b3262a777fdf8195c1b9e63684c91",
+        "rev": "58a34cdec07973026e933ce8ee6d436df11d22b9",
         "type": "github"
       },
       "original": {
         "owner": "openai",
-        "ref": "rust-v0.170.0",
+        "ref": "rust-v0.177.3",
         "repo": "codex",
         "type": "github"
       }
@@ -184,17 +184,17 @@
     "ponytail": {
       "flake": false,
       "locked": {
-        "lastModified": 1793243094,
-        "narHash": "sha256-CY0EifTY0UVc6/FPGVJjEfYEf/8QLsINQmoYYKZYh98=",
+        "lastModified": 1797049097,
+        "narHash": "sha256-kNRJM+H0I8UQxFu32lFKUZIgwU7jwZzi5vlVH7XzuAg=",
         "owner": "DietrichGebert",
         "repo": "ponytail",
-        "rev": "7801d061243d7b753bad0e0b3c057cd250b11755",
+        "rev": "4b36f09c2754e7663f93afe1ee8b79b684e59356",
         "type": "github"
       },
       "original": {
         "owner": "DietrichGebert",
         "repo": "ponytail",
-        "rev": "7801d061243d7b753bad0e0b3c057cd250b11755",
+        "rev": "4b36f09c2754e7663f93afe1ee8b79b684e59356",
         "type": "github"
       }
     },

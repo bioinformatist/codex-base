@@ -21,7 +21,9 @@ Lean still matters: every extra line must be read, tested and fixed later.
 
 1. **Bug:** wrong result, crash, missed edge case (empty, zero, last item,
    rounding, time zones), a caller broken by the change, a fix applied in one
-   caller while the shared function stays broken.
+   caller while the shared function stays broken. At every limit, try the
+   values just below and just above it, and check each result against the
+   rule the code itself follows, not only against the ticket's examples.
 2. **Risk:** security holes (injection, weak randomness, secrets, missing
    checks on input from users), data loss (errors swallowed, writes in the
    wrong order, no transaction).

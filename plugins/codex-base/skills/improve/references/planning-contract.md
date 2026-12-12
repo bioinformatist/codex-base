@@ -260,9 +260,9 @@ authorized handoff.
 Writable lanes are economy, standard, deep and writer; an explicit CLI lane
 must match. `config/roles.json` is the single model/effort/instruction source,
 including native supporting roles. Standard/deep use Sol 6.2 medium/xhigh;
-economy uses Luna low. Writer/visual use Astra 6.2 xhigh, scout uses Sol 6.2
-medium, and formal code review uses Astra 6.2 high. Formal planning and plan
-review use Astra 6.2 xhigh. All roles use medium verbosity. Verify actual
+economy uses Luna low. Writer/visual use Astra 6.3 xhigh, scout uses Sol 6.2
+medium, and formal code review uses Astra 6.3 high. Formal planning and plan
+review use Astra 6.3 xhigh. All roles use medium verbosity. Verify actual
 startup settings; unavailable models or efforts fail without fallback.
 
 The implementation tree shares workspace-write authority and a 300000-unit

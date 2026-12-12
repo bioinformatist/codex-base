@@ -141,7 +141,7 @@ Use `inspect` for earlier review rounds in `reviewHistory` and the current
 {"op":"review","tree":"TREE","dossier":"/private/review.json"}
 ```
 
-Review starts a fresh Astra 6.2 high local read-only root with a separate native
+Review starts a fresh Astra 6.3 high local read-only root with a separate native
 budget; descendants inherit it. The reviewer receives the full plan, reasons,
 exact candidate, Ponytail method, gate evidence and original private images.
 Inspect connected callers and tests, not just the diff or claimed gaps; never

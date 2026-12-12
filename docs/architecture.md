@@ -52,7 +52,7 @@ guidance. Executor prompts retain runner-local scope, checks, STOP, and handoff
 constraints. Codex Base has no model-index or per-model global guidance files,
 and its ordinary runtime default is Sol 6.2 with medium reasoning and verbosity.
 
-Formal planning uses Astra 6.2 xhigh in native Plan Mode with callable context
+Formal planning uses Astra 6.3 xhigh in native Plan Mode with callable context
 management and structured questions. Independent plan review uses the same
 model and effort and may use read-only Default Mode with both capabilities;
 see the [workflow guide](workflow.md).
@@ -66,8 +66,8 @@ Codex owns full logs, agent dispatch, messages, waits and nested delegation.
 `src/improve/config/roles.json` is the sole role source; native child role files
 are derived from it, with instructions used as both native role descriptions
 and developer instructions. Economy uses Luna low; standard/deep use Sol 6.2
-medium/xhigh; writer/visual use Astra 6.2 xhigh; scout uses Sol 6.2 medium and
-reports sources and evidence gaps; formal code review uses Astra 6.2 high.
+medium/xhigh; writer/visual use Astra 6.3 xhigh; scout uses Sol 6.2 medium and
+reports sources and evidence gaps; formal code review uses Astra 6.3 high.
 All roles use medium verbosity. Writer stops affected work when missing or
 conflicting facts prevent accurate writing and reports the gap. Required
 unavailable models/efforts fail explicitly.
@@ -134,15 +134,16 @@ map, current CLI and remaining gaps.
 
 ## Pinned client evidence
 
-The default CLI and Code Mode Host are 0.170.0, with Codex source pinned to
-[`29eb79e9866b3262a777fdf8195c1b9e63684c91`](https://github.com/openai/codex/tree/29eb79e9866b3262a777fdf8195c1b9e63684c91).
-The public [model catalog](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/models-manager/models.json)
+The default CLI and Code Mode Host are 0.177.3, with Codex source pinned to
+[`rust-v0.177.3`](https://github.com/openai/codex/tree/rust-v0.177.3).
+The public [model catalog](https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/models-manager/models.json)
 and its UTF-8 `instructions_template` values have these SHA-256 digests:
 
 | Public client input | SHA-256 |
 |---|---|
-| `models.json` | `d50b6749506d97e5f334dbabcb666eb1689f423cf3e88cfabdcf3c536b873068` |
+| `models.json` | `46a084eb29fd60c0c70794695f30cf0a427f02622e5c5888001bd010de64d8cb` |
 | Sol 6.2 / Astra 6.2 `instructions_template` | `aa47d2dee261594c4944241b646088730d74d87afa4da8d2da0554540a5e7623` |
+| Astra 6.3 `instructions_template` | `6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655` |
 | Luna `instructions_template` | `e52174f354e3970ad8de5935fff8d04ddf2890a35659283d163befb56490198c` |
 
 These identify public client templates. Remote effective templates, live model

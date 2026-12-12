@@ -36,3 +36,5 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactor only while green.** After the minimal implementation passes, improve structure without changing behavior; keep the tests green throughout, then begin the next red → green slice.
+
+- **Prevent mock drift.** At an external seam, derive fake behavior from an independent source, such as an authoritative contract, a recorded response, or an integration check. Do not infer both the fake and the assertion from the same implementation.

@@ -8,9 +8,9 @@
     mattpocock-skills = { url = "github:mattpocock/skills/d1478fcb140db0b93c0c8df17bcfd311844749d0"; flake = false; };
     shadcn-improve = { url = "github:shadcn/improve/03369ee6d7cafbfcecc4346539b05b3dc0a603bb"; flake = false; };
     stop-slop = { url = "github:hardikpandya/stop-slop/8da1f030185bdfe8471220585162991eaeb970e9"; flake = false; };
-    ponytail = { url = "github:DietrichGebert/ponytail/7801d061243d7b753bad0e0b3c057cd250b11755"; flake = false; };
+    ponytail = { url = "github:DietrichGebert/ponytail/4b36f09c2754e7663f93afe1ee8b79b684e59356"; flake = false; };
     playwright-cli = { url = "github:microsoft/playwright-cli/261206400b18cd0629a8b45dd14ea5488fcf261f"; flake = false; };
-    codex-src = { url = "github:openai/codex/rust-v0.170.0"; flake = false; };
+    codex-src = { url = "github:openai/codex/rust-v0.177.3"; flake = false; };
   };
   outputs = inputs@{ self, nixpkgs, ... }:
     let

@@ -16,7 +16,7 @@ A checkpoint is a reviewed, saved commit. Integration and external acceptance ar
 
 [① Execution lanes](#execution) · [② Verification](#verification)
 
-The formal planning target is `gpt-6.2-astra` with `xhigh` reasoning in built-in Plan Mode. An independent plan reviewer uses the same model and effort and may use read-only Default Mode. Both require verified session metadata and structured questions. If native context tools are unavailable on 6.2 Astra, use a fresh independent read-only session with the complete plan, exact baseline and evidence. No pass from that review means no READY. An older Astra remains an explicit user choice and requires native context management. Code Mode remains a recommendation. See [configuration](configuration.md#native-codex-configuration) for diagnostics.
+The formal planning target is `gpt-6.3-astra` with `xhigh` reasoning in built-in Plan Mode. An independent plan reviewer uses the same model and effort and may use read-only Default Mode. Both require verified session metadata and structured questions. If native context tools are unavailable on 6.3 Astra, use a fresh independent read-only session with the complete plan, exact baseline and evidence. No pass from that review means no READY. An older Astra remains an explicit user choice and requires native context management. Code Mode remains a recommendation. See [configuration](configuration.md#native-codex-configuration) for diagnostics.
 
 Improve resolves material choices and presents a complete plan in chat without writing files. After the user accepts it and authorizes implementation, a writable phase can save the plan and execute it. Implementation, audits, and routine lifecycle bookkeeping do not require a new formal plan.
 
@@ -28,7 +28,7 @@ An execution lane selects the implementation root's model and effort. The
 connected client reads canonical roles and keeps the same loaded root through
 continuation and revision. Native tools own team dispatch, messages and waits;
 there is no model fallback or coordinator root timer. Sol 6.2 means
-`gpt-6.2-sol`, Astra 6.2 means `gpt-6.2-astra`, and Luna means `gpt-6-luna`.
+`gpt-6.2-sol`, Astra 6.3 means `gpt-6.3-astra`, and Luna means `gpt-6-luna`.
 All roles use medium verbosity.
 
 ![Execution lane selection](assets/codex-base-routing.svg)
@@ -38,14 +38,14 @@ All roles use medium verbosity.
 | economy | Luna / low | A limited task has clear boundaries, materials, and checks. |
 | standard | Sol 6.2 / medium | Ordinary engineering work. |
 | deep | Sol 6.2 / xhigh | Complex or high-risk engineering work. |
-| writer | Astra 6.2 / xhigh | Writing has settled materials and conclusions and can be accepted independently. |
+| writer | Astra 6.3 / xhigh | Writing has settled materials and conclusions and can be accepted independently. |
 
 If missing or conflicting facts prevent accurate writing, writer stops the
 affected work and reports the gap. Atomic code and documentation stay in one
 engineering task. Scout (Sol 6.2/medium) reports sources and unresolved evidence
-gaps. Scout and visual (Astra 6.2/xhigh) observe within the implementation team's
+gaps. Scout and visual (Astra 6.3/xhigh) observe within the implementation team's
 shared workspace-write authority. They are not separate read-only sandboxes. Formal
-reviewer (Astra 6.2/high) starts in a fresh local read-only root; its descendants
+reviewer (Astra 6.3/high) starts in a fresh local read-only root; its descendants
 inherit that boundary, with verified read-only external tools and image access.
 Implementation shares 300k native rollout units; review has its own 100k.
 Reminders are 150k/75k/30k and 50k/25k/10k remaining respectively. These are native

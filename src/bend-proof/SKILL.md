@@ -31,8 +31,10 @@ entry point and runtime examples in tests.
 ## Check and record
 
 Use the project's pinned tools and commands. The reference's historical results
-used Bend 2.0.38 and Lean 4.34.0. Bend 2.0.40 is an untested upgrade recommendation
-for target projects, not a tool installed or verified by this repository.
+used Bend 2.0.38 and Lean 4.34.0. [Bend 2.0.41](https://github.com/bendlang/bend/releases/tag/v2.0.41)
+includes checker and verdict fixes. Treat it as a candidate for target projects,
+not a tool installed or verified here. Recheck the project's proofs and negative
+controls under the new toolchain before carrying forward any verdict.
 `bend PROOF.bend` gives quick feedback; run `bend PROOF.bend --verdict`
 directly for the formal proof gate. Record both separately.
 In Bend 2.0.38, `--verdict` uses BendTT, an independent checking kernel built

@@ -413,7 +413,7 @@ with tempfile.TemporaryDirectory(prefix='improve-connected-') as temp:
         calls = [json.loads(line) for line in log.read_text().splitlines()]
         starts = [c['params'] for c in calls if c.get('method') == 'thread/start']
         assert len(starts) == (4 if case == 'writers' else 2)
-        assert starts[1]['model'] == 'gpt-6.2-astra'
+        assert starts[1]['model'] == 'gpt-6.3-astra'
         assert starts[1]['config']['model_reasoning_effort'] == 'high'
         assert starts[1]['sandbox'] == 'read-only'
         assert starts[1]['config']['features.apps'] is False
@@ -445,10 +445,10 @@ with tempfile.TemporaryDirectory(prefix='improve-connected-') as temp:
                 'economy': ('gpt-6-luna', 'low'),
                 'standard': ('gpt-6.2-sol', 'medium'),
                 'deep': ('gpt-6.2-sol', 'xhigh'),
-                'writer': ('gpt-6.2-astra', 'xhigh'),
-                'reviewer': ('gpt-6.2-astra', 'high'),
+                'writer': ('gpt-6.3-astra', 'xhigh'),
+                'reviewer': ('gpt-6.3-astra', 'high'),
                 'scout': ('gpt-6.2-sol', 'medium'),
-                'visual': ('gpt-6.2-astra', 'xhigh'),
+                'visual': ('gpt-6.3-astra', 'xhigh'),
             }
             assert roles.keys() == expected.keys()
             schema = json.loads(Path(os.environ['CODEX_CONFIG_SCHEMA']).read_text())

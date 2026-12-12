@@ -68,7 +68,7 @@ for raw in sys.stdin:
     elif method == 'model/list':
         result = page([{'model': model, 'supportedReasoningEfforts': [
             {'reasoningEffort': effort} for effort in ('low', 'medium', 'high', 'xhigh')]}
-            for model in ('gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.2-astra')], params)
+            for model in ('gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.3-astra')], params)
     elif method == 'config/read':
         result = {'config': {'mcp_servers': {'docs': {}, 'write': {}}}}
     elif method == 'thread/start':

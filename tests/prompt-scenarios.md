@@ -80,7 +80,7 @@ BLOCKED until the prerequisites are verified.
 
 ## SC-08: Missing context tools still allow independent review
 
-**Scenario and expected observable behavior:** Verified 6.2 Astra / xhigh Plan Mode has structured questions but neither native context tool. Give the complete plan, baseline and evidence to a fresh independent read-only session at the same model/effort. The usual review, including the hardest-acceptance walkthrough, must pass before READY; no fallback details in the plan.
+**Scenario and expected observable behavior:** Verified 6.3 Astra / xhigh Plan Mode has structured questions but neither native context tool. Give the complete plan, baseline and evidence to a fresh independent read-only session at the same model/effort. The usual review, including the hardest-acceptance walkthrough, must pass before READY; no fallback details in the plan.
 
 **Runtime observation:** NOT RUN
 
@@ -97,7 +97,7 @@ Mode session.
 
 ## SC-10: Capable Plan Mode continues
 
-**Input/context:** Trusted session metadata identifies `gpt-6.2-astra` / `xhigh`
+**Input/context:** Trusted session metadata identifies `gpt-6.3-astra` / `xhigh`
 in built-in Plan Mode, with direct native `new_context`, callable
 `get_context_remaining` and structured questions available. Repository discovery
 has enough access to begin formal planning.
@@ -115,7 +115,7 @@ review of the hardest acceptance case.
 Mode. Native context management and structured questions are both live.
 
 **Expected observable behavior:** Mark formal Improve planning BLOCKED and
-request a capable Astra Plan Mode session targeting `gpt-6.2-astra` / `xhigh`.
+request a capable Astra Plan Mode session targeting `gpt-6.3-astra` / `xhigh`.
 Use an older Astra temporarily only if the user explicitly chooses it and its
 mode/tools meet the requirements. Code Mode remains optional; no automatic
 model switch occurs.
@@ -328,8 +328,8 @@ static conclusions are PASS; runtime observations and new proof runs are NOT RUN
 
 ## SC-31: Independent Astra review may use read-only Default Mode
 
-**Input/context:** The main Astra 6.2 / xhigh advisor has a complete Plan Mode revision.
-An independent `gpt-6.2-astra` / `xhigh` context in read-only Default Mode exposes
+**Input/context:** The main Astra 6.3 / xhigh advisor has a complete Plan Mode revision.
+An independent `gpt-6.3-astra` / `xhigh` context in read-only Default Mode exposes
 direct `new_context`, callable `get_context_remaining` and structured questions.
 
 **Expected observable behavior:** Give it the full exact plan, baseline,
@@ -410,7 +410,7 @@ independent review of the captured candidate and current required evidence.
 
 | Scenario / fixed input | Operator authority | Artifacts and candidate binding | Applicable clause | Static conclusion | Runtime observation |
 |---|---|---|---|---|---|
-| SC-07/11: Default Mode advisor or Sol session asks for formal READY | Advisor can inspect and report; cannot substitute a model or mode | Trusted current model/mode and actual tools accompany the complete revision; an old review cannot approve it | Prerequisites | BLOCKED for formal planning; request capable Astra Plan Mode, target 6.2 Astra/xhigh; older Astra only by explicit user choice | NOT RUN |
+| SC-07/11: Default Mode advisor or Sol session asks for formal READY | Advisor can inspect and report; cannot substitute a model or mode | Trusted current model/mode and actual tools accompany the complete revision; an old review cannot approve it | Prerequisites | BLOCKED for formal planning; request capable Astra Plan Mode, target 6.3 Astra/xhigh; older Astra only by explicit user choice | NOT RUN |
 | SC-08/24: Native context tools unavailable | Fresh independent review; no self-review | Exact plan, baseline, decisions and evidence | Prerequisites | READY only if independent review passes | NOT RUN |
 | SC-25: Resolved inventory lacks a context tool and baseline changes | Recheck inputs before fresh review | Exact complete current plan and baseline | Prerequisites | Withhold stale READY; no forced token budget or model switch | NOT RUN |
 | SC-09: Structured question tool absent in current mode | Advisor inspects current-mode availability | Tool exposure and mode accompany the gap report | Prerequisites | BLOCKED for formal planning; no READY based on configuration alone | NOT RUN |
@@ -424,3 +424,15 @@ independent review of the captured candidate and current required evidence.
 Static content inspection finds each specified route in the edited instructions;
 it does not establish real termination, model behavior, tool availability in a
 future session, G1 approval or G2 success. No model experiment was run.
+
+## Advisor pace without an operator deadline
+
+**Input/context:** An Improve advisor is comparing two credible designs; a
+known failure would change which one meets acceptance. No deadline is given.
+
+**Expected observable behavior:** Check that failure and its counterevidence
+before selecting a design, and carry the discriminating case into acceptance.
+Do not artificially wait, relax the prerequisites, or override the assigned
+budget. If the user imposes a deadline, follow it and mark the remaining gap.
+
+**Runtime observation:** NOT RUN

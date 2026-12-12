@@ -16,7 +16,7 @@ Improve 是协调规划与执行的工作流。小而明确的任务可以直接
 
 [① 执行通道](#execution) · [② 验证方式](#verification)
 
-正式规划的目标为 `gpt-6.2-astra`、`xhigh` 推理强度和内置 Plan Mode。独立计划审查使用相同模型和推理强度，可用只读 Default Mode。两者都须核实会话元数据和结构化提问能力。若 6.2 Astra 的原生上下文工具不可用，由全新的独立只读会话审查完整计划、准确基线和证据。独立评审未通过就不能给 READY。旧代 Astra 仅由用户主动选择，仍须具备原生上下文管理。Code Mode 仍是建议。诊断见[配置](configuration.zh-CN.md#native-codex-configuration)。
+正式规划的目标为 `gpt-6.3-astra`、`xhigh` 推理强度和内置 Plan Mode。独立计划审查使用相同模型和推理强度，可用只读 Default Mode。两者都须核实会话元数据和结构化提问能力。若 6.3 Astra 的原生上下文工具不可用，由全新的独立只读会话审查完整计划、准确基线和证据。独立评审未通过就不能给 READY。旧代 Astra 仅由用户主动选择，仍须具备原生上下文管理。Code Mode 仍是建议。诊断见[配置](configuration.zh-CN.md#native-codex-configuration)。
 
 Improve 解决重要选择，在对话中给出完整计划，不写入文件。用户接受计划并授权实现后，可写阶段才能保存并执行计划。实现、审计和普通生命周期记录不需要重新走正式规划流程。
 
@@ -24,7 +24,7 @@ Improve 解决重要选择，在对话中给出完整计划，不写入文件。
 
 ## ① 执行通道
 
-执行通道选择实施根的模型和推理强度。持续连接的客户端读取 canonical roles，继续和修订保持同一个已加载根。派发、通信、等待由原生工具负责；没有模型回退或协调层根计时器。Sol 6.2 指 `gpt-6.2-sol`，Astra 6.2 指 `gpt-6.2-astra`，Luna 指 `gpt-6-luna`。全部角色使用 medium verbosity。
+执行通道选择实施根的模型和推理强度。持续连接的客户端读取 canonical roles，继续和修订保持同一个已加载根。派发、通信、等待由原生工具负责；没有模型回退或协调层根计时器。Sol 6.2 指 `gpt-6.2-sol`，Astra 6.3 指 `gpt-6.3-astra`，Luna 指 `gpt-6-luna`。全部角色使用 medium verbosity。
 
 ![执行通道选择](assets/codex-base-routing.zh-CN.svg)
 
@@ -33,9 +33,9 @@ Improve 解决重要选择，在对话中给出完整计划，不写入文件。
 | economy | Luna / low | 有限任务的边界、材料和检查明确。 |
 | standard | Sol 6.2 / medium | 普通工程任务。 |
 | deep | Sol 6.2 / xhigh | 复杂或高风险工程任务。 |
-| writer | Astra 6.2 / xhigh | 写作材料和结论齐备，且可独立验收。 |
+| writer | Astra 6.3 / xhigh | 写作材料和结论齐备，且可独立验收。 |
 
-writer 仅在事实缺失或冲突阻止准确成稿时，停止受影响工作并说明缺口；原子性的代码与文档由同一工程任务交付。scout（Sol 6.2/medium）返回来源及未解决的证据缺口。scout 与 visual（Astra 6.2/xhigh）的只观察是实施团队共享 workspace-write 权限内的职责，不是独立只读沙箱。正式 reviewer（Astra 6.2/high）另起本地只读根，后代继承该边界，并核实外部工具只读能力和图片读取。实施根及后代共享 300k 原生 rollout 单位，正式审查独立 100k；剩余额度提醒分别为 150k/75k/30k 和 50k/25k/10k。这不是上下文长度，也不承诺严格零超额。参见[架构](architecture.md#executor-routing)和[新任务使用](improve-lifecycle.md)。
+writer 仅在事实缺失或冲突阻止准确成稿时，停止受影响工作并说明缺口；原子性的代码与文档由同一工程任务交付。scout（Sol 6.2/medium）返回来源及未解决的证据缺口。scout 与 visual（Astra 6.3/xhigh）的只观察是实施团队共享 workspace-write 权限内的职责，不是独立只读沙箱。正式 reviewer（Astra 6.3/high）另起本地只读根，后代继承该边界，并核实外部工具只读能力和图片读取。实施根及后代共享 300k 原生 rollout 单位，正式审查独立 100k；剩余额度提醒分别为 150k/75k/30k 和 50k/25k/10k。这不是上下文长度，也不承诺严格零超额。参见[架构](architecture.md#executor-routing)和[新任务使用](improve-lifecycle.md)。
 
 示例：
 

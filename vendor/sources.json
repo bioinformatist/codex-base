@@ -48,8 +48,8 @@
     {
       "name": "ponytail",
       "repository": "https://github.com/DietrichGebert/ponytail",
-      "version": "5.3.3",
-      "revision": "7801d061243d7b753bad0e0b3c057cd250b11755",
+      "version": "5.4.0",
+      "revision": "4b36f09c2754e7663f93afe1ee8b79b684e59356",
       "license": "MIT",
       "includedPaths": [
         "skills/ponytail",
