@@ -52,10 +52,16 @@ response supplies thread and session IDs. If the response is lost, use
 ```
 
 `turn` sends the full approved plan and Ponytail method. Optional `prompt` adds
-an authorized in-scope continuation or revision. Native tools own dispatch,
-messages, waits and authorized nested delegation. One writer per path;
-independent concurrent changes need separate native worktrees. Scout and visual
-observe by responsibility within the shared implementation permissions.
+an authorized in-scope continuation or revision on the implementation root.
+Use native dispatch and wait for authorized delegation. Give each assistant one
+complete assignment, wait for its native completion and handle follow-up work
+in the root. Keep the whole team loaded through freeze. The implementation root
+and each review root start with `features.wake_on_agent_messages` set to false.
+A start or completion notification for `interacted`, `sendMessage`, `sendInput`,
+`followupTask` or `resumeAgent` stops the task because there is no consumption
+receipt.
+Use one writer per path and separate native worktrees for independent concurrent
+changes. Scout and visual observe within the shared implementation permissions.
 
 Read roles and root budgets from `config/roles.json`; plans may configure task
 budgets. Implementation and descendants share 300000 native units by default;
@@ -79,11 +85,21 @@ read-only and documentation-only steps need no code simplification pass.
 ```
 
 The controller pauses new implementation submissions, discovers all descendants
-with pagination, interrupts active turns and observes native terminal states.
-For each loaded family member it lists, terminates and re-lists background
-terminals, then rechecks activity and family membership. Root completion or an
-interrupt response alone cannot prove stopped writers. Unconfirmed termination
-is a STOP and cannot produce an approvable candidate.
+across loaded members, announcements, parent chains and both paginated archive
+states. It interrupts active turns and checks each member's latest
+`turn/completed` against full turn history. Every descendant needs a completion
+of its own, regardless of spawn notification order or availability. Only a
+never-submitted, idle persistent root may have empty history. For each loaded
+member, the client lists, terminates and re-lists background terminals, then
+rechecks activity and membership. Unconfirmed termination stops capture.
+
+Before dispatch, confirm authority and synchronous completion for each external
+write. Exclude queued writes, asynchronous write hooks and unknown write
+semantics. Wait for yielded scripts and process sessions to finish. Record the
+evidence of external write effects in the executor report. The controller
+confirms the evidence before capture, review and close. If a write's effect is
+uncertain, including after failure, interruption or disconnect, stop and
+preserve the evidence.
 
 Capture includes staged, unstaged, deleted, mode and nonignored untracked changes
 using a temporary index. Unmerged entries block capture. It checks exhaustive
@@ -126,8 +142,13 @@ Use returned identities, byte hashes, absolute artifact paths and exact gate
 environments. Include required check gates once each; unknown/duplicate gates
 fail. PENDING cannot satisfy an implementation gate.
 
-Organize `dossier.notes` as verified facts with sources, questions still needing
-independent judgment, and candidate or input changes. The reviewer also receives
+Write `dossier.notes` in three parts:
+
+1. Verified materials and inputs, with sources and the limits of each conclusion.
+2. Questions still needing independent judgment.
+3. Changes to the candidate or other inputs.
+
+The reviewer also receives
 a mechanical summary of current validated gate/status/artifact paths and hashes,
 the complete plan and code entry points. Before a new review, freeze the previous
 review root. `previousReview` retains only that immediately preceding review's
@@ -141,7 +162,7 @@ Use `inspect` for earlier review rounds in `reviewHistory` and the current
 {"op":"review","tree":"TREE","dossier":"/private/review.json"}
 ```
 
-Review starts a fresh Astra 6.2 high local read-only root with a separate native
+Review starts a fresh Astra 6.3 high local read-only root with a separate native
 budget; descendants inherit it. The reviewer receives the full plan, reasons,
 exact candidate, Ponytail method, gate evidence and original private images.
 Inspect connected callers and tests, not just the diff or claimed gaps; never
@@ -188,8 +209,17 @@ Only complete valid `APPROVE` with exact unique coverage grants approval.
 {"op":"turn","prompt":"Apply these reviewed in-scope findings: ..."}
 ```
 
-Freeze, capture, rerun affected checks and review again. `BLOCK` preserves missing
-evidence or uncertainty. Cancelled, timed out, exhausted, failed, invalid or
+Freeze, capture, rerun affected checks and review again. Stop before review if
+a required check is missing. During review, use `BLOCK` for missing evidence
+or conflicting acceptance criteria, with the smallest needed evidence or the
+decision owner. When criteria still apply and the connection remains valid,
+collect and rebind the evidence and start fresh independent review. A material
+change in goal, nature, permissions or acceptance criteria stops the task.
+Preserve the workspace, previous conclusions, reasons and evidence. Replan,
+review and obtain authorization to start a new task at an explicit baseline.
+Keep the active task's plan and historical PASS records intact.
+
+Cancelled, timed out, exhausted, failed, invalid or
 unknown review runs cannot approve. Allow at most two revision
 rounds and one bounded in-scope recovery as skill rules; further work needs user
 direction. Native deadlines, interruption and budget limits govern execution.
@@ -234,24 +264,54 @@ acceptance, then return control unless monitoring was explicitly requested.
 {"op":"close"}
 ```
 
-Cancellation uses native interruption and confirmed freeze. Unknown termination
-stays unknown with artifacts preserved. Use `close` when work on the connected
-task is finished. A ready task or a captured task awaiting review can also close.
-The client freezes every registered root and verifies descendant ownership and
-that turns and terminals have stopped. Archive begins once the terminal records,
-bindings, frozen thread IDs and `closed` state are durable.
+The client binds cancellation to the target and submission at command receipt.
+A ready or unsettled target can be cancelled. The original native result and
+report remain available, including a failure and its classification. For a
+settled turn, the client confirms group freeze and preserves the outcome and
+any valid approval. If it had to interrupt descendants or terminate background
+terminals, the result is `confirmed:true`; an already still group returns
+`confirmed:false`. A close settles a running review without granting approval.
+
+The client verifies loaded roots, paginated turn history, descendant ownership,
+pending requests, observed writes and background terminals. A registered,
+persistent root in `systemError` requires matching settings, a successful
+submission and a matching latest failed turn in native notification and
+history. Interrupted turns need matching terminal notifications and history.
+Observed activity after freeze invalidates the proof and stops the task.
+
+Item and hook notifications track calls. An MCP completion must match the
+thread, turn, item kind, call ID, server, tool and optional registration
+environment of an observed start. It needs a native completed or failed status
+and a result with a content array and no transport error. Missing or conflicting
+events leave the call uncertain. This establishes the end of the call. Service
+effects require the evidence described under Freeze and capture. A pending
+agent wait alone does not imply a writer.
+
+Use `close` for finished, ready or captured tasks. The client takes two matching
+snapshots and persists terminal records, bindings, `closeFreeze` and `closed`
+before issuing archive calls. A violation observed before that save stops the
+task and clears approval. During archive, a violation stops further requests
+and leaves approval solely as history.
 
 Read the `close` result and use `inspect` to recover per-ID archive status and
-the App Server shutdown result. Archive reconciliation uses both paginated
-archive lists and one 30-second deadline. A failed or unconfirmed cleanup can
-leave `archive.status` at `partial` or `unknown` on a closed task. The client gives
+the App Server shutdown result. On each archive recheck, query registered roots
+by `includedThreadIds` in batches of at most 100. Recheck the complete descendant
+groups across both paginated archive states within one 30-second deadline. A
+missing indexed member blocks archive reconciliation. An idle root awaiting
+its first turn can be absent initially and still needs positive archive evidence.
+A failed or unconfirmed cleanup can leave `archive.status` at `partial` or
+`unknown` on a closed task. The per-ID
+`archive.requests` entries distinguish calls that were never issued, calls with
+unknown results, rejections and acknowledgments. Reconcile effects separately
+using `archive.threads`. The client gives
 its App Server five seconds to exit after closing stdin, then terminates that
 child if needed. Closing ends budget continuity. Connection or loaded-root loss
 during implementation or review is a STOP. Preserve the workspace, last
 confirmed usage and evidence. A new root needs explicit authority.
 
-All finish paths save cached report material, including failed turns, active
-cancellation and connection/root/model errors. `status`, `finished`, `stopped`
+All finish paths save cached registered-root reports, including failed turns,
+active cancellation and connection/root/model errors. Descendant final text
+has no bearing on freeze or acceptance. `status`, `finished`, `stopped`
 and `inspect` expose `rawReport` (up to 64 KiB), parsed `report`, `reportError`,
 review `coverageError`, `nativeError`, thread/turn IDs and the review's source
 candidate binding. Oversized raw text is truncated at a UTF-8 boundary and marked
@@ -261,11 +321,10 @@ last observed usage remain available. `finalUsage: null` means no trusted final
 measurement; only a normally completed turn with matching native turn usage can
 provide one.
 
-After confirmed cancellation the client saves cached material before setting
-`cancelled`, and clears approval even if normal completion was observed during
-the operation. Later finish processing still retains the report. Error exits
-save diagnostics from cache without new RPCs or reconnection. Only normal review
-completion with valid report/coverage and unchanged binding can grant approval.
+Error exits save cached reports and bounded native diagnostics without further
+RPCs. Protocol error messages and data are excluded from lifecycle diagnostics.
+Only a normal, uncancelled review with valid report and coverage, unchanged
+binding, matching terminal history and continuously frozen groups can approve.
 
 `codex-improve inspect TASK_ID` reads authenticated task summaries without a model
 call; a summary cannot prove a live loaded root or continue it.

@@ -16,7 +16,7 @@ A checkpoint is a reviewed, saved commit. Integration and external acceptance ar
 
 [① Execution lanes](#execution) · [② Verification](#verification)
 
-The formal planning target is `gpt-6.2-astra` with `xhigh` reasoning in built-in Plan Mode. An independent plan reviewer uses the same model and effort and may use read-only Default Mode. Both require verified session metadata and structured questions. If native context tools are unavailable on 6.2 Astra, use a fresh independent read-only session with the complete plan, exact baseline and evidence. No pass from that review means no READY. An older Astra remains an explicit user choice and requires native context management. Code Mode remains a recommendation. See [configuration](configuration.md#native-codex-configuration) for diagnostics.
+Use `gpt-6.3-astra` with `xhigh` reasoning in built-in Plan Mode for formal planning. Independent plan reviewers use the same model and effort and may use read-only Default Mode. Verify current metadata, mode and structured questions before planning and before READY. The advisor verifies findings and revises material defects. READY requires formal review and a Ponytail counterexample review on the same revision and baseline. High-risk, cross-permission, lifecycle and reopened plans use another fresh reviewer for the counterexamples. See [configuration](configuration.md#native-codex-configuration) for tool checks.
 
 Improve resolves material choices and presents a complete plan in chat without writing files. After the user accepts it and authorizes implementation, a writable phase can save the plan and execute it. Implementation, audits, and routine lifecycle bookkeeping do not require a new formal plan.
 
@@ -26,9 +26,11 @@ Improve resolves material choices and presents a complete plan in chat without w
 
 An execution lane selects the implementation root's model and effort. The
 connected client reads canonical roles and keeps the same loaded root through
-continuation and revision. Native tools own team dispatch, messages and waits;
-there is no model fallback or coordinator root timer. Sol 6.2 means
-`gpt-6.2-sol`, Astra 6.2 means `gpt-6.2-astra`, and Luna means `gpt-6-luna`.
+continuation and revision. Use native tools to give each authorized assistant
+one task and wait for its completion. The root handles follow-up work and keeps
+assistants loaded through freeze. Codex enforces deadlines. Improve stops on a
+model change. Sol 6.2 means `gpt-6.2-sol`, Astra 6.3 means `gpt-6.3-astra`,
+and Luna means `gpt-6-luna`.
 All roles use medium verbosity.
 
 ![Execution lane selection](assets/codex-base-routing.svg)
@@ -38,14 +40,14 @@ All roles use medium verbosity.
 | economy | Luna / low | A limited task has clear boundaries, materials, and checks. |
 | standard | Sol 6.2 / medium | Ordinary engineering work. |
 | deep | Sol 6.2 / xhigh | Complex or high-risk engineering work. |
-| writer | Astra 6.2 / xhigh | Writing has settled materials and conclusions and can be accepted independently. |
+| writer | Astra 6.3 / xhigh | Writing has settled materials and conclusions and can be accepted independently. |
 
 If missing or conflicting facts prevent accurate writing, writer stops the
 affected work and reports the gap. Atomic code and documentation stay in one
 engineering task. Scout (Sol 6.2/medium) reports sources and unresolved evidence
-gaps. Scout and visual (Astra 6.2/xhigh) observe within the implementation team's
+gaps. Scout and visual (Astra 6.3/xhigh) observe within the implementation team's
 shared workspace-write authority. They are not separate read-only sandboxes. Formal
-reviewer (Astra 6.2/high) starts in a fresh local read-only root; its descendants
+reviewer (Astra 6.3/high) starts in a fresh local read-only root; its descendants
 inherit that boundary, with verified read-only external tools and image access.
 Implementation shares 300k native rollout units; review has its own 100k.
 Reminders are 150k/75k/30k and 50k/25k/10k remaining respectively. These are native
@@ -62,7 +64,9 @@ Examples:
 
 ## ② Verification
 
-The plan chooses verification separately from the execution lane. Run the tests needed for the change, verify and simplify each implementation step, and independently review the candidate. A review and checkpoint bind to the candidate and required evidence; changed inputs can invalidate approval. Freeze every descendant and background terminal before capture; keep the implementation root loaded during independent review. Lost connection or root stops the task without a new budget. Permission to review does not itself authorize a commit, integration, push, or publication.
+The plan chooses verification separately from the execution lane. Run the tests needed for the change, verify and simplify each implementation step, and independently review the candidate. Review and checkpoint bind to the candidate and required evidence. Changed inputs can invalidate approval. Before capture, require each descendant's latest native completion to match its turn history and confirm that background terminals and writes have stopped. Keep the implementation root loaded during independent review. Lost connection or root stops the task without a new budget. Permission to review does not itself authorize a commit, integration, push, or publication.
+
+Choose authorized external write tools that complete the write during the call. Stop and preserve evidence if the effect is uncertain. The controller confirms evidence of write effects before capture, review and close.
 
 Before READY, the existing independent plan review traces the hardest acceptance case: operator authority → fixed inputs → artifacts and candidate binding → failure handling → final judge. Finish generation, confirm stopped agents and terminals, capture, check synchronization in the frozen Git workspace, export, then build/test outside the candidate. A package built before capture needs verified unchanged-input binding or a rebuild from the export. For bootstrap upgrades, distinguish the installed tool and its permissions from candidate-delivered capabilities; keep this run's executable, coordinator and roles fixed. A candidate cannot supply a missing capability needed to accept itself.
 

@@ -107,11 +107,11 @@ with tempfile.TemporaryDirectory(prefix='improve-connected-') as temp:
                     'unloaded-child', 'history-unavailable'):
             stopped = until('stopped')['stopped']
             expected = {'active-close': 'no identifiable turn',
-                        'late-close-activity': 'native activity invalidated close freeze',
-                        'late-close-child': 'native thread child-a has no freeze under its root',
+                        'late-close-activity': 'native activity invalidated freeze',
+                        'late-close-child': 'new or changed native member child-a',
                         'foreign-family': 'outside the registered session',
                         'unloaded-child': 'unloaded before its freeze was confirmed',
-                        'history-unavailable': 'unavailable before first user message'}[case]
+                        'history-unavailable': 'native thread/turns/list rejected (code -32600)'}[case]
             assert expected in stopped['stoppedBecause']
             assert stopped['phase'] == 'stopped'
             assert proc.wait(timeout=10) == 2 and not archive_calls(log)
@@ -413,7 +413,7 @@ with tempfile.TemporaryDirectory(prefix='improve-connected-') as temp:
         calls = [json.loads(line) for line in log.read_text().splitlines()]
         starts = [c['params'] for c in calls if c.get('method') == 'thread/start']
         assert len(starts) == (4 if case == 'writers' else 2)
-        assert starts[1]['model'] == 'gpt-6.2-astra'
+        assert starts[1]['model'] == 'gpt-6.3-astra'
         assert starts[1]['config']['model_reasoning_effort'] == 'high'
         assert starts[1]['sandbox'] == 'read-only'
         assert starts[1]['config']['features.apps'] is False
@@ -445,14 +445,17 @@ with tempfile.TemporaryDirectory(prefix='improve-connected-') as temp:
                 'economy': ('gpt-6-luna', 'low'),
                 'standard': ('gpt-6.2-sol', 'medium'),
                 'deep': ('gpt-6.2-sol', 'xhigh'),
-                'writer': ('gpt-6.2-astra', 'xhigh'),
-                'reviewer': ('gpt-6.2-astra', 'high'),
+                'writer': ('gpt-6.3-astra', 'xhigh'),
+                'reviewer': ('gpt-6.3-astra', 'high'),
                 'scout': ('gpt-6.2-sol', 'medium'),
-                'visual': ('gpt-6.2-astra', 'xhigh'),
+                'visual': ('gpt-6.3-astra', 'xhigh'),
             }
             assert roles.keys() == expected.keys()
             schema = json.loads(Path(os.environ['CODEX_CONFIG_SCHEMA']).read_text())
             validator = Draft7Validator(schema)
+            _, rules = starts[0]['developerInstructions'].split('\n', 1)
+            for start, lane in zip(starts, ('deep', 'reviewer', 'reviewer', 'reviewer'), strict=True):
+                assert start['developerInstructions'] == f"{roles[lane]['instructions']}\n{rules}"
             for name, (model, effort) in expected.items():
                 role = roles[name]
                 assert (role['model'], role['reasoningEffort'], role['verbosity']) == (model, effort, 'medium')
@@ -461,7 +464,7 @@ with tempfile.TemporaryDirectory(prefix='improve-connected-') as temp:
                 validator.validate(actual)
                 assert actual == {
                     'model': model, 'model_reasoning_effort': effort, 'model_verbosity': 'medium',
-                    'developer_instructions': role['instructions'],
+                    'developer_instructions': f"{role['instructions']}\n{rules}",
                 }
                 assert config[f'agents.{name}.description'] == role['instructions']
     print('connected .20 fixtures passed: review constraints, report retention, interruption, handoff, paged freeze, continuity and tool permissions')

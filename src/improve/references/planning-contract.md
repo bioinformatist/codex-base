@@ -41,8 +41,10 @@ writable phase, persist and refine that same artifact as evidence arrives. In
 Plan Mode, keep it in native context and render only complete replacement plans
 in chat.
 
-Every official chat rendering is a complete replacement plan, never a delta
-that depends on an earlier rendering or conversation memory.
+Unless the user gives a deadline, take enough time to examine the strongest
+counterevidence, compare viable alternatives, and make the hardest acceptance
+case executable. Stop when further investigation is unlikely to change the
+conclusion. Work within the available budget.
 
 ## Bounded research steps
 
@@ -260,9 +262,9 @@ authorized handoff.
 Writable lanes are economy, standard, deep and writer; an explicit CLI lane
 must match. `config/roles.json` is the single model/effort/instruction source,
 including native supporting roles. Standard/deep use Sol 6.2 medium/xhigh;
-economy uses Luna low. Writer/visual use Astra 6.2 xhigh, scout uses Sol 6.2
-medium, and formal code review uses Astra 6.2 high. Formal planning and plan
-review use Astra 6.2 xhigh. All roles use medium verbosity. Verify actual
+economy uses Luna low. Writer/visual use Astra 6.3 xhigh, scout uses Sol 6.2
+medium, and formal code review uses Astra 6.3 high. Formal planning and plan
+review use Astra 6.3 xhigh. All roles use medium verbosity. Verify actual
 startup settings; unavailable models or efforts fail without fallback.
 
 The implementation tree shares workspace-write authority and a 300000-unit
@@ -276,7 +278,18 @@ Continuation and revision stay on the same loaded root; no cold resume/fork or
 automatic new-budget root is permitted.
 
 Optional `networkAccess` controls the implementation shell network policy.
-External actions retain the user's task authorization. Optional `reviewTools`
+For authorized delegation, give each assistant one complete task, wait for
+native completion and have the root handle any follow-up. Keep assistants
+loaded through freeze. Further messages and wake requests stop the task.
+
+Plan each external write under the user's authorization and identify a tool
+that completes the write within the call, with evidence of its effect. Exclude
+queued writes, asynchronous write hooks and tools with unknown write semantics.
+The executor records the evidence in its report. The controller confirms it
+before capture, review and close. Stop and preserve evidence when the effect
+is uncertain, including after a failed call, interruption or disconnect.
+
+Optional `reviewTools`
 maps existing host MCP server names to reviewed read-only tool names. Review
 disables apps/plugins and GUI tools, enables only that MCP allowlist, and checks
 the actual inventory and read-only annotations before the turn. Useful native
@@ -323,6 +336,10 @@ the plan's Verification and acceptance contract. Check:
 - Missing authority, uncertain freeze, failed checks and unavailable artifacts
   have an explicit STOP or recovery path within scope, preserving evidence.
   Distinguish a specified freeze procedure from observed runtime termination.
+- Explain which plausible error cheaper evidence would miss, whether observing
+  it changes the result, and which steps the user specified. Identify behavior
+  that needs direct observation and what equivalent evidence, if any, can
+  establish the remaining claims. Keep substitutes within those claim limits.
 - Name the final judge for each gate and the integration decision. Independent
   review uses the exact candidate and current required evidence; pending or
   unknown results cannot approve.
@@ -362,6 +379,14 @@ for example, a floating-point error problem needs evidence about its actual
 arithmetic and environment. A separately proved Rust/TypeScript reference
 model is evidence about that model, not a proof of the original implementation.
 Language migration and dependency installation require their own authority.
+
+For an important, precisely specified Rust property ordinary tests can miss,
+such as byte order or fixed-point rounding, actively recommend [Anneal](
+https://github.com/google/anneal/blob/anneal-v0.2.0-alpha.18/docs/alpha.md) when
+Lean can check the delivered implementation's Rust mid-level intermediate
+representation (MIR) under the project's actual build conditions. Before
+adopting it, verify support, assumptions, cost, and authorization. Use the
+same Stronger verification section.
 
 Only when upgrading verification, include the template's conditional
 **Stronger verification** section. Record:
@@ -435,54 +460,66 @@ at most two revisions and one bounded recovery; further attempts need direction.
 
 ## Convergence protocol
 
-For `plan` and `review-plan`, perform this sequence. Steps 1–3 belong to the
-main advisor; steps 4–6 require an independent Astra context given the complete
-exact revision, baseline, decisions, and evidence under the live prerequisites:
+Use this protocol for formal `plan`, material replanning, and `review-plan`.
+When the user requests review only, report the findings and verdict without
+changing the plan. An unresolved material finding precludes READY.
 
-1. **Draft** — write or refresh the complete plan and its anchors.
-2. **Coverage** — map every user decision, verified fact, derivation, assumption,
-   rejected alternative, scope boundary, planned change trigger, and Engineering
-   contract impact row to text.
-3. **Zero-context** — verify the executor and every later acceptance operator
-   can act using only the plan, listed repository evidence, and any conditional
-   Operational handoff.
-4. **Independent Astra review — Logic** — check precedence, dependencies,
-   lifecycle, STOP conditions, verification, rollback, and acceptance for
-   contradictions. Complete the hardest-acceptance walkthrough above, including
-   installed-versus-delivered bootstrap capabilities and paid-run evidence
-   selection, before judging READY.
-5. **Necessity** — first test the plan as a whole: every triggered Route
-   checkpoint must have Fresh evidence that supports its Route claim and must use the
-   Cheapest discriminator. Only a route-selecting evidence plan needs a
-   decision-closing result map. Then require explicit provenance for each new
-   limit, numeric cap, abstraction, dependency, configuration point,
-   compatibility layer, or defensive mechanism from one of: user decision,
-   observed repository fact/failure, repository rule, or an authoritative
-   external constraint. Unsupported machinery must be removed or explicitly
-   deferred before READY.
-6. **Elegance** — remove duplication and incidental detail without weakening
-   operational semantics.
+1. The main advisor drafts the complete plan, maps its anchors and Engineering
+   contract to the requirements, and checks that an executor and each acceptance
+   operator can act from the plan and listed evidence alone.
+2. The advisor gives the complete exact revision, baseline, constraints,
+   decisions, and evidence to a fresh independent read-only Astra context that
+   meets the live planning prerequisites. Start with those inputs in a clean
+   context, without the advisor's conversation or an inherited verdict.
+   - **Logic** checks execution, precedence, dependencies, failure paths,
+     STOP, and rollback. Walk the hardest acceptance case, including the
+     installed tools' capabilities and the limits of the proposed evidence.
+   - **Necessity** checks the Route checkpoint and the provenance for every
+     new limit, abstraction, dependency or configuration choice. Remove or
+     defer unsupported machinery. Check that each acceptance requirement
+     addresses a plausible failure with a material consequence. Weigh the
+     benefit of stronger guarantees against their implementation, verification
+     and maintenance costs.
+   - **Elegance** looks for duplicated steps or incidental detail that can
+     be removed while preserving the contract.
+3. After the formal review passes, run a Ponytail counterexample review.
+   For high risk, cross-permission or lifecycle changes, or a reopened READY
+   with a material counterexample, start another fresh independent read-only
+   context at the same model and effort and with the same complete inputs.
+   Withhold the first verdict from that context. For other plans the formal
+   reviewer continues with the counterexample review in the same context.
+   Locate `ponytail-review` through the skill catalog and read sections 1–3
+   from its listed `SKILL.md` (in the source tree,
+   `plugins/codex-base/skills/ponytail-review/SKILL.md`). Assume the plan is
+   implemented as written. Trace actual callers to observable consequences.
+   Hit the likeliest counterexamples in boundaries, ordering, failures or
+   unnecessary design first. Check that counterexamples are credible in the
+   supported environment and consistent with dependency contracts. Give a
+   concrete input, location, consequence and smallest correction for each
+   finding. Use an existing cheap offline simulation if it can decide the
+   issue. Stop when further investigation is unlikely to change the
+   recommendation. `Ship` means the review found no remaining material change
+   to make.
+4. The advisor verifies findings, revises substantiated Must fix items and
+   worthwhile Should fix items within scope, and records the disposition of
+   duplicates, unsupported claims and out-of-scope proposals. Preferences
+   alone do not block. A material revision invalidates both verdicts. Start
+   again with the full revised inputs and fresh reviewer(s), focusing on the
+   changes and connected callers. Review everything if the impact is unclear.
 
-The main advisor opens and verifies each finding, preserving accepted anchors.
-After revision, repeat the independent review for affected semantics; when the
-impact is uncertain review the complete revision. Record the exact revision,
-reviewer provenance, findings dispositions, and verdict. Self-review alone
-cannot produce READY. Repeat until the result is exactly one of:
+The main advisor runs the loop. Independent reviewers read and report without
+editing or spawning further reviewers. Use the existing review records and
+outputs. READY requires a passing formal review and Ponytail Ship for the
+same exact revision and baseline. Record those identities, independent
+review sources, evidence, material dispositions and verdict. Reuse a verdict
+only while the reviewed inputs are unchanged and no material new evidence
+has surfaced. Reopen it when a new counterexample holds.
 
-- `READY` — the plan is complete, internally consistent, and executable at its
-  recorded baseline; or
-- `BLOCKED` — one or more material decisions or unavailable prerequisites remain,
-  each stated with evidence and the specific user input or access needed.
-
-Resolve read-only defects internally rather than asking the user to repair the
-advisor's draft. Ask only for a material decision or an unavailable
-prerequisite. A `READY` plan that is unchanged at the same baseline is
-idempotent: report `READY` without rewriting it.
-
-Audit, planning, and plan review remain read-only with respect to source code.
-Only during execution review may the main agent use the one deterministic
-implementation-gate repair defined in `closing-the-loop.md`; that permission is
-single-use, non-recursive, and does not extend to plan defects or design work.
+Keep revising while the work makes material progress and resources suffice.
+If evidence stalls on the same dispute, fixes undo each other, or necessary
+authority or resources are unavailable, report BLOCKED with the smallest
+unresolved gap. Ask only where an external decision is necessary. The separate
+limit on implementation revisions still applies.
 
 ## Complete but safe semantics
 

@@ -21,6 +21,7 @@ plan_mode_reasoning_effort = "high"
 [features]
 context_management.experimental_mode = true
 code_mode.enabled = true
+code_mode_mcp_result_dedup = true
 default_mode_request_user_input = true
 ```
 
@@ -29,17 +30,18 @@ default_mode_request_user_input = true
 | `plan_mode_reasoning_effort` | Gives Plan Mode more reasoning effort; it does not change the model. |
 | `context_management.experimental_mode` | Requests experimental native context management. It cannot override service rollout or the server-provided capability for the signed-in account and model. Authentication, starting model, client, and live session must also be eligible. Follow the shared [task-start instructions](../README.md#first-workflow). |
 | `code_mode.enabled` | Requests Code Mode, which requires the matching Code Mode companion host. The default Home Manager package includes it; a replacement package or standalone CLI may not. Set this to `false` if the host is unavailable. |
+| `code_mode_mcp_result_dedup` | In Codex 0.177.3 with Code Mode enabled, omits duplicate content from the display of a successful MCP result when its sole content block is plain text containing JSON equal to the non-null structured result. The script can still read both fields. |
 | `default_mode_request_user_input` | Makes structured questions available in Default Mode. It does not automatically invoke Grilling or another question workflow. |
 
-This is a merge fragment, not a replacement file or per-start flag. Keep unrelated configuration intact. `plan_mode_reasoning_effort` is top-level; the three feature toggles belong in `[features]`. Update existing keys in place. Replace existing boolean `context_management` or `code_mode` entries with the dotted form above; do not keep both a boolean and table form or duplicate a TOML key.
+Merge this fragment into your existing file and keep unrelated settings. Put `plan_mode_reasoning_effort` at the top level and the feature toggles in `[features]`. Update existing keys in place. Replace boolean `context_management` or `code_mode` entries with the dotted form above to avoid duplicate TOML keys.
 
 After saving, [reload the execution runtime](../README.md#reload-after-an-update). Configured flags request features; they do not prove that the live task provides them or guarantee better results. The experiment requires an eligible ChatGPT session on the supported OpenAI backend, and the service can still withhold the capability from the starting model. Consult the current [model documentation](https://learn.chatgpt.com/docs/models#experimental-context-management) for availability. See the [workflow guide](workflow.md#overview) for formal planning and review prerequisites.
 
-The official [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) covers context management, Code Mode, and Plan Mode effort. The Default Mode question flag is supported by the verified Codex [feature declaration](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/features/src/lib.rs) and [request-user-input tests](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/core/tests/suite/request_user_input.rs).
+The official [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) covers context management, Code Mode, and Plan Mode effort. The Default Mode question flag is supported by the verified Codex [feature declaration](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/features/src/lib.rs) and [request-user-input tests](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/core/tests/suite/request_user_input.rs).
 
 Managed defaults leave `token_budget`, `subagent_default_context_limits`,
 `defer_mailbox_preemption`, and `login_shell_package_path` unset. The checks use
-the pinned 0.170.0 [Draft 07 configuration schema](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/core/config.schema.json)
+the pinned 0.177.3 [Draft 07 configuration schema](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/core/config.schema.json)
 to validate the actual generated and merged TOML, documentation fragments, and
 native role files. Schema validity does not prove live tool availability.
 
@@ -49,7 +51,7 @@ For formal planning diagnostics, read the current model and mode from trusted se
 - `get_context_remaining` is callable when available. Resolve nested tool catalogs before concluding it is missing; lack of a direct entry there is insufficient.
 - A structured question tool must be available in the current mode.
 
-Flags and catalog entries do not establish live capability. If either context tool is unavailable on verified `gpt-6.2-astra` / `xhigh`, use a fresh independent read-only reviewer with the complete plan at its exact baseline. Model, effort, mode and structured questions remain required. Older Astra requires explicit user choice and live native context management. Do not switch models automatically, force `token_budget`, or launch a subscription-consuming capability experiment. Observe otherwise required work and mark unobserved behavior `NOT RUN`.
+Verify actual tool availability in the current mode, including nested tool catalogs. The [Improve skill](../src/improve/SKILL.md#formal-planning-prerequisites) defines the formal planning prerequisites and the temporary context-tool procedure. Observe otherwise required work and mark unobserved behavior `NOT RUN`.
 
 <a id="codex-package-selection"></a>
 
@@ -81,7 +83,7 @@ Definitions of this option merge through the native Nix module system; use `lib.
 
 Home Manager defaults to `gpt-6.2-sol` with medium reasoning and verbosity;
 ordinary Plan Mode uses the same model with high reasoning. Formal planning
-and independent plan review use `gpt-6.2-astra` / xhigh. The plugin does not
+and independent plan review use `gpt-6.3-astra` / xhigh. The plugin does not
 change the main session's model. See the [workflow guide](workflow.md#execution)
 for planning prerequisites and the role table, and [client provenance](architecture.md#pinned-client-evidence)
 for the public template evidence and its limits.
@@ -102,9 +104,9 @@ When the displayed window differs, check in order: the actual executing binary
 and version (including a desktop or SSH App Server), selected model, online versus
 cached/bundled catalog, effective config and launch overrides, then a new chat
 after reloading the runtime. Do not delete user overrides automatically.
-The [model manager source](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/models-manager/src/manager.rs)
-and [model metadata](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/models-manager/src/model_info.rs)
-and [protocol formulas](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/protocol/src/openai_models.rs)
+The [model manager source](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/models-manager/src/manager.rs)
+and [model metadata](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/models-manager/src/model_info.rs)
+and [protocol formulas](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/protocol/src/openai_models.rs)
 explain this resolution and budgeting; see also the official
 [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
 
@@ -152,11 +154,13 @@ Preserve unrelated configuration and restore `plan_mode_reasoning_effort` to its
 
 Home Manager users must also reverse the managed overlay before activation, or activation will set the managed values again. Follow the [reload instructions](../README.md#reload-after-an-update) after changing the effective configuration.
 
+When rolling back to a version that supports `code_mode_mcp_result_dedup`, restore its previous value or remove it if it was absent. For Codex 0.170.0, first remove the managed injection and restore the previous package and configuration. Then delete the key from the effective `CODEX_HOME/config.toml` and Home Manager's `$HOME/.codex/config.toml`, editing both when the paths differ. Keep unrelated settings. Strict configuration rejects the key even when set to `false`. Re-read the files and verify that `codex --strict-config app-server` answers `initialize` successfully and exits 0 after its input closes.
+
 ## Preserving user configuration
 
 Home Manager merges its managed values and preserves unrelated user tables, custom MCP entries, and context-window overrides. Updates do not automatically remove user-customized entries.
 
-Home Manager no longer supplies `personality`. Codex 0.170.0 still accepts
+Home Manager no longer supplies `personality`. Codex 0.177.3 still accepts
 `friendly` and `pragmatic`, but they no longer select a writing style. The
 merge helper preserves an existing user value; removing the managed default
 does not clean up an actual Home or add a migration step.

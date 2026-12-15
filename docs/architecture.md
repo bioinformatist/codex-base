@@ -52,22 +52,27 @@ guidance. Executor prompts retain runner-local scope, checks, STOP, and handoff
 constraints. Codex Base has no model-index or per-model global guidance files,
 and its ordinary runtime default is Sol 6.2 with medium reasoning and verbosity.
 
-Formal planning uses Astra 6.2 xhigh in native Plan Mode with callable context
-management and structured questions. Independent plan review uses the same
-model and effort and may use read-only Default Mode with both capabilities;
-see the [workflow guide](workflow.md).
+Formal planning uses Astra 6.3 xhigh in native Plan Mode with structured
+questions. Independent plan review uses the same model and effort and may
+use read-only Default Mode. The advisor checks the live tool catalog and
+iterates on formal and counterexample findings until the same revision and
+baseline pass both reviews. See the [workflow guide](workflow.md).
 
 ## Executor routing
 
 Improve `.20` holds an official App Server process, connection and loaded
 implementation root. Its private `codex-improve-v20` records retain task/native
 IDs, workspace identity, plan/settings, candidate, usage and review summaries.
-Codex owns full logs, agent dispatch, messages, waits and nested delegation.
-`src/improve/config/roles.json` is the sole role source; native child role files
-are derived from it, with instructions used as both native role descriptions
-and developer instructions. Economy uses Luna low; standard/deep use Sol 6.2
-medium/xhigh; writer/visual use Astra 6.2 xhigh; scout uses Sol 6.2 medium and
-reports sources and evidence gaps; formal code review uses Astra 6.2 high.
+Codex owns logs, dispatch and waits. Each authorized assistant gets one
+complete assignment. The root waits for native completion and handles
+follow-up work. Improve disables automatic wake on agent messages at root
+startup. Keep all assistants loaded through freeze.
+`src/improve/config/roles.json` supplies the role instructions and native role
+descriptions. Root and derived role developer instructions append the same
+collaboration and write rules. Economy uses Luna low, standard and deep use
+Sol 6.2 medium and xhigh, and writer and visual use Astra 6.3 xhigh. Scout uses
+Sol 6.2 medium and reports sources and evidence gaps. Formal code review uses
+Astra 6.3 high.
 All roles use medium verbosity. Writer stops affected work when missing or
 conflicting facts prevent accurate writing and reports the gap. Required
 unavailable models/efforts fail explicitly.
@@ -83,13 +88,17 @@ custom usage counter.
 
 Formal review disables apps/plugins and GUI tools, allows only explicitly
 reviewed existing MCP read tools, verifies inventory/annotations, and retains
-native web and local image access. A filesystem sandbox does not establish MCP
-authority. All external effects remain inside the user's task authorization.
+native web and local image access. The controller verifies external tool
+authority and selects authorized write tools that complete during the call.
+Before capture, review and close it verifies the executor's evidence of any
+write effects. An MCP call receipt establishes only the end of the call.
 
-Before capture, the client pages through descendants, interrupts active turns,
-observes terminal states, terminates/re-lists background processes and rechecks
-activity. It keeps the implementation root loaded and idle during independent
-review. Unknown termination cannot approve. Git's temporary index captures the
+Before capture, the client pages through descendants, interrupts active turns
+and requires each descendant's own latest terminal notification to match its
+turn history. It terminates and re-lists background processes and rechecks
+activity. Only registered roots supply reports. The implementation root stays
+loaded and idle during independent review. Unknown termination blocks approval.
+Git's temporary index captures the
 complete candidate while preserving the real index. Write-path checks include
 rename endpoints, deletions and type/mode changes; they are diff checks, not
 per-path OS protection. Explicit protected metadata grants still apply.
@@ -134,15 +143,16 @@ map, current CLI and remaining gaps.
 
 ## Pinned client evidence
 
-The default CLI and Code Mode Host are 0.170.0, with Codex source pinned to
-[`29eb79e9866b3262a777fdf8195c1b9e63684c91`](https://github.com/openai/codex/tree/29eb79e9866b3262a777fdf8195c1b9e63684c91).
-The public [model catalog](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/models-manager/models.json)
+The default CLI and Code Mode Host are 0.177.3, with Codex source pinned to
+[`58a34cdec07973026e933ce8ee6d436df11d22b9`](https://github.com/openai/codex/tree/58a34cdec07973026e933ce8ee6d436df11d22b9).
+The public [model catalog](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/models-manager/models.json)
 and its UTF-8 `instructions_template` values have these SHA-256 digests:
 
 | Public client input | SHA-256 |
 |---|---|
-| `models.json` | `d50b6749506d97e5f334dbabcb666eb1689f423cf3e88cfabdcf3c536b873068` |
-| Sol 6.2 / Astra 6.2 `instructions_template` | `aa47d2dee261594c4944241b646088730d74d87afa4da8d2da0554540a5e7623` |
+| `models.json` | `46a084eb29fd60c0c70794695f30cf0a427f02622e5c5888001bd010de64d8cb` |
+| Sol 6.2 `instructions_template` | `aa47d2dee261594c4944241b646088730d74d87afa4da8d2da0554540a5e7623` |
+| Astra 6.3 `instructions_template` | `6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655` |
 | Luna `instructions_template` | `e52174f354e3970ad8de5935fff8d04ddf2890a35659283d163befb56490198c` |
 
 These identify public client templates. Remote effective templates, live model

@@ -30,12 +30,11 @@ entry point and runtime examples in tests.
 
 ## Check and record
 
-Use the project's pinned tools and commands. The reference's historical results
-used Bend 2.0.38 and Lean 4.34.0. Bend 2.0.40 is an untested upgrade recommendation
-for target projects, not a tool installed or verified by this repository.
+Use the project's pinned tools and commands. For new proof work, the reference
+recommends the verified pair Bend 2.0.41 and Lean 4.34.0 on x86_64 Linux.
 `bend PROOF.bend` gives quick feedback; run `bend PROOF.bend --verdict`
 directly for the formal proof gate. Record both separately.
-In Bend 2.0.38, `--verdict` uses BendTT, an independent checking kernel built
+The formal verdict uses BendTT, an independent checking kernel built
 from the release's `bendtt.lean` with Lean 4.34.0 on first use, or selected by
 `BENDTT`. Record the kernel's source/build identity or the supplied binary's
 provenance, along with any `BEND_DIR` override. A traceable Lean kernel compilation
