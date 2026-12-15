@@ -5,7 +5,7 @@ description: Automate browser interactions, inspect web pages, and work with Pla
 
 # Browser Automation with playwright-cli
 
-Use a headless-first workflow. Prefer snapshots and screenshots for inspection and feedback; do not open an interactive dashboard unless the user explicitly requests interactive annotation and a graphical session is available.
+Use a headless-first workflow. Launch an isolated browser and prefer snapshots and screenshots for inspection and feedback. Open an interactive dashboard only when the user explicitly requests interactive annotation and a graphical session is available. Record only when the task authorizes recording. Attaching to a personal profile or installing a browser extension requires separate authorization.
 
 ## Quick start
 
@@ -56,6 +56,7 @@ playwright-cli find --regex "/sign (in|up)/i"
 # save results to a file when a query produces too many matches
 playwright-cli find "Add" --filename=results.md
 playwright-cli eval "document.title"
+playwright-cli eval "document.body.innerText" --format=string --filename=page.txt
 playwright-cli eval "el => el.textContent" e5
 # get element id, class, or any attribute not visible in the snapshot
 playwright-cli eval "el => el.id" e5
@@ -105,6 +106,7 @@ playwright-cli screenshot
 playwright-cli screenshot e5
 playwright-cli screenshot --filename=page.png
 playwright-cli screenshot --hires
+playwright-cli screenshot --omit-background
 playwright-cli pdf --filename=page.pdf
 ```
 
@@ -171,6 +173,11 @@ playwright-cli clear-media
 ```bash
 playwright-cli route "**/*.jpg" --status=404
 playwright-cli route "https://api.example.com/**" --body='{"mock": true}'
+playwright-cli route "**/api/users" --body-file=users.json
+playwright-cli route "**/analytics/**" --abort
+playwright-cli route "**/api/**" --resource-type=fetch --status=500
+playwright-cli route "https://api.example.com/**" --allow-origin="*"
+playwright-cli route "https://cdn.example.com/app.js" --upstream=http://localhost:3000/app.js
 playwright-cli route-list
 playwright-cli unroute "**/*.jpg"
 playwright-cli unroute
@@ -248,8 +255,8 @@ playwright-cli webmcp-call echo --frame "https://example.com/widget.html (frame 
 The global `--raw` option strips page status and generated code from the output. It keeps the result value, errors, and the page snapshot (or the link to the snapshot file). Use it to pipe command output into other tools. Commands that don't produce output return nothing.
 
 ```bash
-playwright-cli --raw eval "JSON.stringify(performance.timing)" | jq '.loadEventEnd - .navigationStart'
-playwright-cli --raw eval "JSON.stringify([...document.querySelectorAll('a')].map(a => a.href))" > links.json
+playwright-cli --raw eval "performance.timing" | jq '.loadEventEnd - .navigationStart'
+playwright-cli --raw eval "[...document.querySelectorAll('a')].map(a => a.href)" > links.json
 playwright-cli --raw snapshot > before.yml
 playwright-cli click e5
 playwright-cli --raw snapshot > after.yml
@@ -282,14 +289,7 @@ playwright-cli open --persistent
 # Use persistent profile with custom directory
 playwright-cli open --profile=/path/to/profile
 
-# Connect to browser via Playwright Extension
-playwright-cli attach --extension=chrome
-
-# Connect to a running Chrome or Edge by channel name
-playwright-cli attach --cdp=chrome
-playwright-cli attach --cdp=msedge
-
-# Connect to a running browser via CDP endpoint
+# Attach only to an explicitly authorized isolated browser via its CDP endpoint
 playwright-cli attach --cdp=http://localhost:9222
 
 # Start with config file
@@ -298,7 +298,7 @@ playwright-cli open --config=my-config.json
 # Close the browser
 playwright-cli close
 # Detach from an attached browser (leaves the external browser running)
-playwright-cli -s=msedge detach
+playwright-cli detach
 # Delete user data for the default session
 playwright-cli delete-data
 ```
@@ -324,9 +324,28 @@ After each command, playwright-cli provides a snapshot of the current browser st
 ### Page
 - Page URL: https://example.com/
 - Page Title: Example Domain
-### Snapshot
-[Snapshot](.playwright-cli/page-2026-02-14T19-22-42-679Z.yml)
+### Snapshot r1
+- [Snapshot](.playwright-cli/page-2026-02-14T19-22-42-679Z.yml)
 ```
+
+Each snapshot of the whole page has a revision name such as `r1`. When a command changes the page only a little, the reply lists the changes since the previous revision, so you do not need to read the new snapshot file:
+
+````bash
+> playwright-cli click e7
+### Snapshot r2
+- [Snapshot](.playwright-cli/page-2026-02-14T19-22-51-103Z.yml)
+### Snapshot changes since r1
+```diff
+  - main [ref=e2]:
+    - list [ref=e9]:
+-     - listitem [ref=e10]: Draft
++     - listitem [ref=e10]: Published
+      ...
++     - listitem [ref=e18]: New item
+```
+````
+
+Lines with `-` are gone, lines with `+` are new, the other lines are unchanged ancestors, and `...` stands for unchanged siblings that are not shown. `- None` means that the page did not change. When the reply has a new revision and no changes section, the change is large: read the snapshot file.
 
 You can also take a snapshot on demand using `playwright-cli snapshot` command. All the options below can be combined as needed.
 
@@ -400,7 +419,7 @@ playwright-cli kill-all
 
 Package installation and custom `npm` scripts may require separate approval.
 
-If global `playwright-cli` command is not available, try a local version via `npx playwright cli`:
+If global `playwright-cli` command is not available, try a local version via `npx playwright cli`. It needs Playwright 1.59 or newer:
 
 ```bash
 npx --no-install playwright --version

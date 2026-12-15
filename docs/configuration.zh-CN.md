@@ -23,6 +23,7 @@ plan_mode_reasoning_effort = "high"
 [features]
 context_management.experimental_mode = true
 code_mode.enabled = true
+code_mode_mcp_result_dedup = true
 default_mode_request_user_input = true
 ```
 
@@ -31,17 +32,18 @@ default_mode_request_user_input = true
 | `plan_mode_reasoning_effort` | 提高 Plan Mode 的推理强度，不改变模型。 |
 | `context_management.experimental_mode` | 请求启用实验性原生上下文管理；它不能覆盖服务端 rollout，也不能覆盖服务端为当前账户和模型下发的能力状态。认证方式、启动模型、客户端及当前会话也必须符合资格。请按共用的[任务启动说明](../README.zh-CN.md#首次工作流)操作。 |
 | `code_mode.enabled` | 请求启用 Code Mode，需要匹配的 Code Mode companion host。Home Manager 默认包包含它，替代包或独立 CLI 则不一定具备；缺少 host 时应设为 `false`。 |
+| `code_mode_mcp_result_dedup` | Codex 0.177.3 启用 Code Mode 时，若成功的 MCP 结果只有一个纯文本内容块，其中的 JSON 与非空结构化结果相等，显示时会省略重复内容。脚本仍可读取两个字段。 |
 | `default_mode_request_user_input` | 让 Default Mode 可以使用结构化提问，不会自动调用 Grilling 或其他提问工作流。 |
 
-这是合并片段，不应替换整个文件，也不是每次启动要带的参数。请保留无关配置。`plan_mode_reasoning_effort` 是顶层键，三个功能开关属于 `[features]`。已有键应就地修改；若 `context_management` 或 `code_mode` 目前为布尔值，请用上面的点分形式替换，不要同时保留布尔值和表，也不要重复定义 TOML 键。
+将片段合并到现有文件，保留无关配置。`plan_mode_reasoning_effort` 放在顶层，功能开关放在 `[features]`。就地修改已有键。若 `context_management` 或 `code_mode` 目前为布尔值，请用上面的点分形式替换，避免重复定义 TOML 键。
 
 保存后[重新加载执行运行时](../README.zh-CN.md#更新后重新加载)。配置开关只是请求能力，不能证明当前任务已经具备它们，也不保证结果更好。实验需要受支持的 OpenAI 后端及符合资格的 ChatGPT 会话，服务端仍可不向启动模型开放该能力。当前开放范围请查阅[模型文档](https://learn.chatgpt.com/docs/models#experimental-context-management)。正式规划和审查的前提见[工作流指南](workflow.zh-CN.md#overview)。
 
-官方[配置参考](https://learn.chatgpt.com/docs/config-file/config-reference)说明了上下文管理、Code Mode 和 Plan Mode 推理强度。Default Mode 提问开关则由已核对的 Codex [功能声明](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/features/src/lib.rs)及[结构化提问测试](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/core/tests/suite/request_user_input.rs)支持。
+官方[配置参考](https://learn.chatgpt.com/docs/config-file/config-reference)说明了上下文管理、Code Mode 和 Plan Mode 推理强度。Default Mode 提问开关则由已核对的 Codex [功能声明](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/features/src/lib.rs)及[结构化提问测试](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/core/tests/suite/request_user_input.rs)支持。
 
 托管默认值不设置 `token_budget`、`subagent_default_context_limits`、
-`defer_mailbox_preemption` 和 `login_shell_package_path`。检查使用固定 0.170.0 的
-[Draft 07 配置 schema](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/core/config.schema.json)，
+`defer_mailbox_preemption` 和 `login_shell_package_path`。检查使用固定 0.177.3 的
+[Draft 07 配置 schema](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/core/config.schema.json)，
 校验实际生成和合并的 TOML、文档片段及原生角色文件。通过 schema 校验不能证明实际工具可用。
 
 诊断正式规划能力时，先从可信会话元数据读取当前模型和模式，再检查实际工具：
@@ -50,7 +52,7 @@ default_mode_request_user_input = true
 - `get_context_remaining` 可用时可调用。认定缺失前须解析嵌套工具目录，不能仅凭其中没有直接条目下结论。
 - 当前模式须提供可用的结构化提问工具。
 
-配置开关或模型目录不能证明工具可用。已核实的 `gpt-6.2-astra` / `xhigh` 会话若缺任一上下文工具，由全新的独立只读会话按准确基线审查完整计划。模型、推理强度、模式和结构化提问仍是前提。旧代 Astra 仅由用户主动选择，且须具备原生上下文管理。不自动换模型，不强开 `token_budget`，不消耗订阅额度专门试验。在正常工作中观察运行结果，未观察项标记 `NOT RUN`。
+核实当前模式下实际可调用的工具，包括嵌套目录。[Improve 技能](../src/improve/SKILL.md#formal-planning-prerequisites)规定了正式规划前提和上下文工具不可用时的临时流程。在正常工作中观察运行结果，未观察项标记 `NOT RUN`。
 
 <a id="codex-package-selection"></a>
 
@@ -85,7 +87,7 @@ programs.codexBase.package = inputs.some-cli.packages.${pkgs.system}.default;
 ## 模型选择
 
 Home Manager 默认使用 `gpt-6.2-sol`，推理强度和 verbosity 均为 medium；普通 Plan Mode
-使用同一模型和 high 推理强度。正式规划及独立计划审阅使用 `gpt-6.2-astra` / xhigh。
+使用同一模型和 high 推理强度。正式规划及独立计划审阅使用 `gpt-6.3-astra` / xhigh。
 插件不会修改主会话的模型。规划前提和角色表见[工作流指南](workflow.zh-CN.md#execution)，
 公开模板证据及其边界见[客户端来源](architecture.md#pinned-client-evidence)。
 
@@ -102,9 +104,9 @@ Improve 创建实施根和审查根时会启用 `features.subagent_default_conte
 显示窗口与预期不符时，依次检查：实际执行的二进制及版本（包括桌面或 SSH
 App Server）、所选模型、在线或缓存/内置目录、有效配置及启动覆盖，最后在
 重新加载运行时后创建新对话。不要自动删除用户覆盖值。
-[模型管理器源码](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/models-manager/src/manager.rs)
-、[模型元数据](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/models-manager/src/model_info.rs)
-和[协议公式](https://github.com/openai/codex/blob/29eb79e9866b3262a777fdf8195c1b9e63684c91/codex-rs/protocol/src/openai_models.rs)
+[模型管理器源码](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/models-manager/src/manager.rs)
+、[模型元数据](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/models-manager/src/model_info.rs)
+和[协议公式](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/protocol/src/openai_models.rs)
 解释了目录解析和预算；另见官方[配置参考](https://learn.chatgpt.com/docs/config-file/config-reference)。
 
 更新消费方的 `codex-base` 输入会更新模块与技能。若消费方覆盖了
@@ -154,9 +156,11 @@ programs.codexBase.context7ApiKeyFile = /run/secrets/context7-api-key;
 
 Home Manager 用户还应在激活前撤销托管覆盖层中的对应设置，否则激活时会再次写入托管值。有效配置改变后，按[重新加载说明](../README.zh-CN.md#更新后重新加载)操作。
 
+回退到支持 `code_mode_mcp_result_dedup` 的版本时，恢复原值，原先没有该键则删除。回退到 Codex 0.170.0 时，先撤销托管注入并恢复之前的软件包和配置，再从实际使用的 `CODEX_HOME/config.toml` 及 Home Manager 的 `$HOME/.codex/config.toml` 删除该键，路径不同时分别处理，保留无关设置。即使设为 `false`，严格配置也会拒绝该键。重读文件后，验证 `codex --strict-config app-server` 成功应答 `initialize`，关闭输入后以 0 退出。
+
 ## 保留用户配置
 
 Home Manager 合并受管配置值，同时保留无关的用户配置表、自定义 MCP 和上下文窗口覆盖值。更新不会自动删除用户自定义条目。
 
-Home Manager 不再提供 `personality`。Codex 0.170.0 仍接受 `friendly` 和 `pragmatic`，
+Home Manager 不再提供 `personality`。Codex 0.177.3 仍接受 `friendly` 和 `pragmatic`，
 但它们不再选择文风。合并器保留已有用户值；移除托管默认值不代表真实 Home 已清理，也不新增迁移步骤。

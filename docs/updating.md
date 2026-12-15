@@ -61,10 +61,10 @@ CI with separate authority; a pending job is not a pass.
   MCP-types recursion; [Issue #83](https://github.com/bioinformatist/codex-base/issues/83)
   tracks the product need. Revisit selection when the newer path evaluates and
   passes build/protocol checks; do not replace the whole Python set.
-- Playwright CLI/skill is 0.1.24 on Node 24. Its underlying Playwright is
-  `1.66.0-alpha-1794252756000`; the CLI's release status does not make that a stable
-  browser dependency. Keep headless, isolated sessions and explicit download
-  authority when checking upgrades.
+- Playwright CLI and skill are pinned to [0.1.26](https://github.com/microsoft/playwright-cli/releases/tag/v0.1.26)
+  on Node 24. The CLI depends on Playwright and playwright-core
+  `1.66.0-alpha-2026-12-10`. Use headless, isolated sessions, and obtain
+  download authority before preparing the matching browser revision.
 
 ## Retired automation and installations
 

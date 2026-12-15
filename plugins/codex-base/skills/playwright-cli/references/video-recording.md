@@ -1,6 +1,6 @@
 # Video Recording
 
-When the task authorizes a recording, capture a browser session as WebM (VP8/VP9) for debugging, documentation, or verification. Recording and publication are separate actions.
+When the task authorizes recording, capture the isolated browser for debugging, documentation, or verification. Recording and publication are separate actions. The file extension selects the format: `.webm` records VP9 video in all browsers, `.mp4` records AV1 video in Chromium only. Without a file name, the video is `.mp4` in Chromium, and `.webm` in other browsers and in the extension mode.
 
 ## Basic Recording
 

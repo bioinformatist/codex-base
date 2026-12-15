@@ -30,6 +30,7 @@ def assert_managed(config):
     assert config['mcp_oauth_credentials_store'] == 'file'
     assert config['features']['context_management']['experimental_mode'] is True
     assert config['features']['code_mode']['enabled'] is True
+    assert config['features']['code_mode_mcp_result_dedup'] is True
     assert config['features']['default_mode_request_user_input'] is True
     assert config['features']['memories'] is True
     assert config['features']['hooks'] is True
@@ -98,4 +99,4 @@ default_exec_yield_time_ms = 250
     assert run_merge(existing_path) == merged
 
 print('Draft 07: actual managed/merged TOML and bilingual fragments passed; unknown key rejected')
-print('personality is schema-accepted and preserved, but no longer selects a style in Codex 0.170.0')
+print('personality is schema-accepted and preserved, but no longer selects a style in Codex 0.177.3')

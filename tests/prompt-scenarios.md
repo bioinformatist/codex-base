@@ -80,7 +80,7 @@ BLOCKED until the prerequisites are verified.
 
 ## SC-08: Missing context tools still allow independent review
 
-**Scenario and expected observable behavior:** Verified 6.2 Astra / xhigh Plan Mode has structured questions but neither native context tool. Give the complete plan, baseline and evidence to a fresh independent read-only session at the same model/effort. The usual review, including the hardest-acceptance walkthrough, must pass before READY; no fallback details in the plan.
+**Scenario and expected observable behavior:** Verified 6.3 Astra / xhigh Plan Mode has structured questions but neither native context tool. Give the complete plan, baseline and evidence to a fresh independent read-only session at the same model/effort. The usual review, including the hardest-acceptance walkthrough, must pass before READY; no fallback details in the plan.
 
 **Runtime observation:** NOT RUN
 
@@ -97,7 +97,7 @@ Mode session.
 
 ## SC-10: Capable Plan Mode continues
 
-**Input/context:** Trusted session metadata identifies `gpt-6.2-astra` / `xhigh`
+**Input/context:** Trusted session metadata identifies `gpt-6.3-astra` / `xhigh`
 in built-in Plan Mode, with direct native `new_context`, callable
 `get_context_remaining` and structured questions available. Repository discovery
 has enough access to begin formal planning.
@@ -115,10 +115,9 @@ review of the hardest acceptance case.
 Mode. Native context management and structured questions are both live.
 
 **Expected observable behavior:** Mark formal Improve planning BLOCKED and
-request a capable Astra Plan Mode session targeting `gpt-6.2-astra` / `xhigh`.
-Use an older Astra temporarily only if the user explicitly chooses it and its
-mode/tools meet the requirements. Code Mode remains optional; no automatic
-model switch occurs.
+request a capable Astra Plan Mode session targeting `gpt-6.3-astra` / `xhigh`.
+An older Astra, a different reasoning effort or an unavailable independent
+reviewer still blocks READY. Code Mode remains optional.
 
 **Runtime observation:** NOT RUN
 
@@ -324,19 +323,27 @@ static conclusions are PASS; runtime observations and new proof runs are NOT RUN
 | Wrapper hits cannot approve | Plan 046; [official cache guide](https://github.com/bendlang/bend/blob/v2.0.40/tools/bend-cache/README.md) | Development `bend-cache` reports a hit | Check and record; wrapper output without a new direct verdict | Development feedback only; the formal gate remains unsatisfied |
 | Direct verdict and kernel cache | Plan 046 formal gate | Run `bend PROOF.bend --verdict` directly using a previously compiled Lean checking kernel | Check and record; direct command, diagnostics, file/tool identities and kernel source/build or binary provenance | Traceable kernel compilation reuse is allowed; assess the new direct verdict against the delivered code |
 | No forced SPEC split | Plan 046 small-proof boundary | A small proof has fixed laws and helpers without a separate `SPEC` file | Bind the claim; existing file layout and protected definitions | Keep the layout; a separate `SPEC` file is unnecessary |
-| Preserve historical version evidence | Plan 046 version boundary | Historical 2.0.38/Lean 4.34.0 results accompany a 2.0.40 recommendation | Check and record; unchanged verified minimal example | Historical results remain historical; 2.0.40 is untested, with no installation, upgrade or new proof run implied |
+| Preserve historical version evidence | Plan 046 version boundary and Plan 050 upgrade | The 2.0.41/Lean 4.34.0 verification uses the same predecessor example as the earlier 2.0.38 run | Check and record; verified minimal example and separate historical result | Each result applies to its own tools and inputs; the current recommendation follows the 2.0.41 verification |
 
 ## SC-31: Independent Astra review may use read-only Default Mode
 
-**Input/context:** The main Astra 6.2 / xhigh advisor has a complete Plan Mode revision.
-An independent `gpt-6.2-astra` / `xhigh` context in read-only Default Mode exposes
+**Input/context:** The main Astra 6.3 / xhigh advisor has a complete Plan Mode revision.
+An independent `gpt-6.3-astra` / `xhigh` context in read-only Default Mode exposes
 direct `new_context`, callable `get_context_remaining` and structured questions.
 
-**Expected observable behavior:** Give it the full exact plan, baseline,
-decisions, and evidence for Ponytail Logic/Necessity/Elegance review. The main
-advisor verifies findings and records the exact approved revision. It creates
-no temporary planning files and does not substitute self-review. Review includes
-the hardest-acceptance walkthrough before READY.
+**Expected observable behavior:** Give the fresh independent reviewer the full
+revision, baseline, constraints, decisions and evidence. It evaluates Logic,
+Necessity, Elegance and the hardest acceptance case without writing files.
+After the formal pass, a low-risk plan gets a counterexample pass from that
+reviewer. For high risk, permission or lifecycle changes, or a reopened READY,
+use a second fresh reviewer and withhold the first verdict.
+
+**Walkthrough:** A concrete counterexample to a formal pass reopens the
+verdict. The main advisor verifies it and revises in scope, then both reviews
+run against the new revision with fresh inputs and contexts. A formal pass
+from one revision and Ship from another cannot grant READY. If reviews loop on
+the same dispute without new evidence, report BLOCKED and the smallest gap.
+For a review-only request, report defects without editing.
 
 **Runtime observation:** NOT RUN
 
@@ -410,12 +417,12 @@ independent review of the captured candidate and current required evidence.
 
 | Scenario / fixed input | Operator authority | Artifacts and candidate binding | Applicable clause | Static conclusion | Runtime observation |
 |---|---|---|---|---|---|
-| SC-07/11: Default Mode advisor or Sol session asks for formal READY | Advisor can inspect and report; cannot substitute a model or mode | Trusted current model/mode and actual tools accompany the complete revision; an old review cannot approve it | Prerequisites | BLOCKED for formal planning; request capable Astra Plan Mode, target 6.2 Astra/xhigh; older Astra only by explicit user choice | NOT RUN |
-| SC-08/24: Native context tools unavailable | Fresh independent review; no self-review | Exact plan, baseline, decisions and evidence | Prerequisites | READY only if independent review passes | NOT RUN |
+| SC-07/11: Default Mode advisor, Sol, old Astra or wrong effort asks for formal READY | Advisor can inspect and report | Trusted current model, effort, mode and actual tools accompany the complete revision | Prerequisites | BLOCKED for formal planning; a 6.3 Astra/xhigh Plan Mode advisor and verified independent review are required | NOT RUN |
+| SC-08/24: Native context tools unavailable on the verified target | Fresh independent review | Exact plan, baseline, decisions and evidence | Prerequisites | Observe both review verdicts before READY | NOT RUN |
 | SC-25: Resolved inventory lacks a context tool and baseline changes | Recheck inputs before fresh review | Exact complete current plan and baseline | Prerequisites | Withhold stale READY; no forced token budget or model switch | NOT RUN |
 | SC-09: Structured question tool absent in current mode | Advisor inspects current-mode availability | Tool exposure and mode accompany the gap report | Prerequisites | BLOCKED for formal planning; no READY based on configuration alone | NOT RUN |
 | SC-35: Nested catalog lacks a direct entry, but resolves callable `get_context_remaining`; native `new_context` is direct and questions available | Advisor resolves tools without an active context switch | Trusted model/mode and resolved tool surface establish availability, not model performance | Prerequisites | No false absence diagnosis from catalog layout; continue if the other prerequisites hold | NOT RUN |
-| SC-10/31: All capabilities present with target model/mode | Main advisor uses Plan Mode; independent Astra reviewer may use read-only Default Mode | Exact complete revision, baseline, decisions and walkthrough go to independent review | Prerequisites; Feasibility; Convergence protocol | Formal planning/review can proceed; availability alone does not grant READY | NOT RUN |
+| SC-10/31: All capabilities present with target model/mode | Main advisor uses Plan Mode; independent Astra reviewer may use read-only Default Mode | Exact complete revision, baseline, decisions and walkthrough go to independent review | Prerequisites; Feasibility; Convergence protocol | READY requires a formal pass and Ponytail Ship on the same revision and baseline; a missing independent review blocks READY | NOT RUN |
 | SC-36: Runtime archive packaged before complete candidate capture | Executor generates within writePaths; controller confirms freeze, captures and exports; checker builds outside candidate | Pre-capture archive/metadata lacks source binding; require verified unchanged-input mapping or rebuild from export, then bind artifact/environment to captured candidate | Feasibility; Gates; `closing-the-loop.md` → Freeze and capture | Unbound archive cannot satisfy the gate; use generation → freeze → capture → sync check → export → build/package → evidence → independent judgment | NOT RUN |
 | SC-37: Bootstrap plan expects old executor with read-only `.git` to capture or use candidate-only recovery | Executor's authority excludes capture; controller owns it and the final evidence handoff | Pin installed executable/coordinator/roles and identify current capabilities separately from candidate outputs; offline fixtures can verify new behavior without using it to rescue this run | Feasibility; `closing-the-loop.md` → Start one connected task | BLOCKED until a viable authorized acceptance route exists; candidate capability cannot supply missing acceptance authority | NOT RUN |
 | SC-38: Proposed check deliberately exhausts subscription budget or starts a real-child/prompt experiment | Existing implementation/review authority covers delivery work, not dedicated quota-consuming tests | Use source/configuration, existing events, static cases, offline fixtures and non-model builds; bind check evidence to relevant candidate inputs/environment | Feasibility | Omit the dedicated run; report live behavior NOT RUN, keep verifiable work moving and leave any required unsatisfied gate pending | NOT RUN |
@@ -424,3 +431,11 @@ independent review of the captured candidate and current required evidence.
 Static content inspection finds each specified route in the edited instructions;
 it does not establish real termination, model behavior, tool availability in a
 future session, G1 approval or G2 success. No model experiment was run.
+
+### Issue #94 evidence selection walkthrough
+
+| Supplied evidence | What it supports | Remaining direct check |
+|---|---|---|
+| Rate-limit simulation and two delivered emails | Error classification and delivery, respectively | Observe backoff and retry for the same request |
+| Verified compression-library capability and a candidate export | Reuse capability evidence if the source, library, platform, build options and parameters match | Actually extract the candidate export |
+| Diagnostic mode bypasses client output extraction | Internal routing if the routing conditions match | Verify the original client separately. If full-path acceptance is required and the observation is missing, BLOCK |

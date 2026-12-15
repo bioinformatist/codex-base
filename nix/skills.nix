@@ -192,7 +192,9 @@ let
           ''
             - **Refactor only while green.** After the minimal implementation passes, improve structure without changing behavior; keep the tests green throughout, then begin the next red → green slice.
           ''
-        }
+        } \
+        --replace-fail '- **Horizontal slicing**:' '- **Mock drift**: a mock at a boundary returns, raises, or writes something the real dependency never would. Check the mock against an independent recorded response, dependency documentation or types, or a contract test.
+    - **Horizontal slicing**:'
       substituteInPlace "$out/SKILL.md" \
         --replace-fail 'call the Skill tool with "codebase-design" for the vocabulary' 'consult the available `codebase-design` guidance for the vocabulary' \
         --replace-fail 'When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project'"'"'s domain language, and respect ADRs in the area you'"'"'re touching.' 'When exploring the codebase, follow an existing GLOSSARY-MAP.md or CONTEXT-MAP.md, or read the root GLOSSARY.md or CONTEXT.md when present, so test names and interface vocabulary match the project'"'"'s domain language. Respect ADRs in the area you'"'"'re touching.'
@@ -290,6 +292,8 @@ let
             # Handoff
 
             When writing is allowed, write exactly one uniquely named Markdown file under `$TMPDIR` when set, otherwise `/tmp`; never write the handoff in the repository. Use a collision-resistant name such as `codex-handoff-<timestamp>-<random>.md`. When writing is forbidden, render the complete handoff in chat and create no file. Report the absolute path when a file is written and do not automatically start a new session.
+
+            Start with the date and time. Tell the next agent to verify the current branch, pull request, and issue state before acting on the dated claims.
 
             Include the next-session focus, repository path, branch and HEAD, working-tree status, objective, settled decisions, relevant artifacts by path or URL, completed verification, blockers, exact next actions, and remaining authorization boundaries. If the user supplied a next-session focus, tailor the document to it.
 
@@ -541,7 +545,7 @@ EOF
         ''
           # Browser Automation with playwright-cli
 
-          Use a headless-first workflow. Prefer snapshots and screenshots for inspection and feedback; do not open an interactive dashboard unless the user explicitly requests interactive annotation and a graphical session is available.
+          Use a headless-first workflow. Launch an isolated browser and prefer snapshots and screenshots for inspection and feedback. Open an interactive dashboard only when the user explicitly requests interactive annotation and a graphical session is available. Record only when the task authorizes recording. Attaching to a personal profile or installing a browser extension requires separate authorization.
         ''} \
       ${exactReplacement
         ''
@@ -602,8 +606,34 @@ EOF
       --replace-fail 'Attach the screenshots and videos Playwright Test already saves under `test-results`' 'Only for an existing, authorized CI workflow, attach the screenshots and videos Playwright Test already saves under `test-results`' \
       --replace-fail 'For a polished walkthrough of a new feature, record a hero script as described in [video-recording.md](video-recording.md) and attach the resulting WebM the same way.' 'For an authorized walkthrough recording and publication, use [video-recording.md](video-recording.md). Do not create a CI workflow or PR comment solely to publish an attachment.'
     substituteInPlace "$out/references/video-recording.md" \
-      --replace-fail 'Capture browser automation sessions as video for debugging, documentation, or verification. Produces WebM (VP8/VP9 codec).' 'When the task authorizes a recording, capture a browser session as WebM (VP8/VP9) for debugging, documentation, or verification. Recording and publication are separate actions.' \
+      --replace-fail 'Capture browser automation sessions as video for debugging, documentation, or verification.' 'When the task authorizes recording, capture the isolated browser for debugging, documentation, or verification. Recording and publication are separate actions.' \
       --replace-fail 'A hero script recording is the best proof of work for a user-facing change. GitHub accepts WebM as is, so once the recording looks right, attach it with `gh` 2.99+ instead of describing the flow in words:' 'For an authorized publication, review the recording for private data and confirm --attach in the installed gh subcommand help before using an example below. Do not create a PR or comment solely because the recording exists:'
+
+    sed -i '/^# Connect to the default browser profile of the user/,/^# Connect to a running browser via CDP endpoint/{ /^# Connect to a running browser via CDP endpoint/!d; }' "$out/SKILL.md"
+    substituteInPlace "$out/SKILL.md" \
+      --replace-fail '# Connect to a running browser via CDP endpoint' '# Attach only to an explicitly authorized isolated browser via its CDP endpoint' \
+      --replace-fail 'playwright-cli -s=msedge detach' 'playwright-cli detach' \
+      --replace-fail 'Browser session management, attaching to the browser of the user' 'Browser session management'
+    sed -i '/^## Attaching to a Running Browser$/,/^## Default Browser Session$/{ /^## Default Browser Session$/!d; }' "$out/references/session-management.md"
+    substituteInPlace "$out/references/session-management.md" \
+      ${exactReplacement
+        ''
+          ## Default Browser Session
+        ''
+        ''
+          ## Attaching to an Isolated Browser
+
+          Prefer launching a headless session with `open`. When an isolated browser is already running and the task authorizes attachment, use its Chrome DevTools Protocol endpoint:
+
+          ```bash
+          playwright-cli attach --cdp=http://localhost:9222
+          playwright-cli detach
+          ```
+
+          `detach` leaves that browser running. For a session you started with `open`, use `close`.
+
+          ## Default Browser Session
+        ''}
 
     grep -Fq 'Use a headless-first workflow.' "$out/SKILL.md"
     grep -Fq 'user explicitly requests it and a graphical session is available' "$out/SKILL.md"
@@ -655,6 +685,11 @@ pkgs.runCommand "codex-base-generated-skills" { } ''
     cp -R ${ponytailSource}/skills/$name/. "$out/$name/"
     chmod -R u+w "$out/$name"
   done
+
+  substituteInPlace "$out/ponytail-review/SKILL.md" \
+    --replace-fail 'values just below and just above it, and check each result against the
+   rule the code itself follows, not only against the ticket'"'"'s examples.' 'values just below, at, and just above it. Check each result against the
+   governing rule, using an independent expected result (for example 99, 100, and 101 at a limit of 100).'
 
   for name in ponytail-review ponytail-audit; do
     substituteInPlace "$out/$name/SKILL.md" \

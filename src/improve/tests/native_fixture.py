@@ -53,6 +53,13 @@ def page(data, params):
     return {'data': data[offset:offset + 1], 'nextCursor': str(offset + 1) if offset + 1 < len(data) else None}
 
 
+def complete_child(name, notifications):
+    turn = {'id': 'initial-turn', 'status': 'completed', 'items': [], 'error': None}
+    threads[name]['turns'].append(turn)
+    notifications.extend([('turn/started', {'threadId': name, 'turn': dict(turn, status='inProgress')}),
+                          ('turn/completed', {'threadId': name, 'turn': turn})])
+
+
 for raw in sys.stdin:
     message = json.loads(raw)
     if log:
@@ -68,7 +75,7 @@ for raw in sys.stdin:
     elif method == 'model/list':
         result = page([{'model': model, 'supportedReasoningEfforts': [
             {'reasoningEffort': effort} for effort in ('low', 'medium', 'high', 'xhigh')]}
-            for model in ('gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.2-astra')], params)
+            for model in ('gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.3-astra')], params)
     elif method == 'config/read':
         result = {'config': {'mcp_servers': {'docs': {}, 'write': {}}}}
     elif method == 'thread/start':
@@ -78,6 +85,7 @@ for raw in sys.stdin:
         review = params['sandbox'] == 'read-only'
         config = params['config']
         assert config['features.subagent_default_context_limits'] is True
+        assert config['features.wake_on_agent_messages'] is False
         assert config['features.rollout_budget.enforce_limit'] is True
         assert config['features.rollout_budget.limit_tokens'] > 0
         threads[root] = {'turns': [], 'cwd': params['cwd'], 'model': params['model'], 'review': review, 'config': config}
@@ -89,6 +97,8 @@ for raw in sys.stdin:
             threads['child-a'] = {'turns': [], 'cwd': params['cwd'], 'parent': root, 'materialized': True,
                                   'session': 'other-session' if case == 'foreign-family' else root,
                                   'unidentified_activity': case == 'active-close'}
+            if case in ('partial-child', 'unload-reused-child', 'parent-rejected'):
+                complete_child('child-a', notifications)
         result = {'thread': thread(root), 'model': 'wrong-model' if case == 'wrong-model' else params['model'], 'cwd': params['cwd'],
                   'reasoningEffort': 'low' if case == 'wrong-effort' else config['model_reasoning_effort'], 'approvalPolicy': 'never',
                   'sandbox': {'type': 'readOnly' if review else 'workspaceWrite', 'networkAccess': False},
@@ -110,6 +120,7 @@ for raw in sys.stdin:
             if case == 'writers' and root == 'root-1':
                 threads['review-child'] = {'turns': [], 'cwd': data['cwd'], 'parent': root,
                                            'session': root, 'materialized': True}
+                complete_child('review-child', notifications)
             prompt = params['input'][0]['text']
             routing = json.loads(re.search(r'```json codex-improve-routing\n(.*?)\n```', prompt, re.S)[1])
             gates = json.loads(re.search(r'```json codex-improve-gates\n(.*?)\n```', prompt, re.S)[1])['gates']
@@ -154,6 +165,8 @@ for raw in sys.stdin:
                                      'parent': 'child-b' if name == 'nested-c' else root}
                 threads['child-a']['turns'] = [{'id': 'done-turn', 'status': 'completed', 'items': [], 'error': None},
                                              {'id': 'child-turn', 'status': 'inProgress', 'items': [], 'error': None}]
+                for name in ('child-b', 'nested-c'):
+                    complete_child(name, notifications)
                 terminals['child-b'] = ['101', '102']
                 threads['foreign'] = {'turns': [], 'cwd': data['cwd'], 'materialized': True}
         notifications.append(('turn/started', {'threadId': root, 'turn': dict(turn)}))
@@ -193,10 +206,14 @@ for raw in sys.stdin:
             if case == 'unloaded':
                 notifications.append(('thread/status/changed', {'threadId': root, 'status': {'type': 'notLoaded'}}))
     elif method == 'thread/list':
-        assert params['modelProviders'] == [] and set(params['sourceKinds']) == {
-            'cli', 'vscode', 'exec', 'appServer', 'subAgent', 'subAgentReview', 'subAgentCompact',
-            'subAgentThreadSpawn', 'subAgentOther', 'unknown'}
         ancestor = params.get('ancestorThreadId')
+        if ancestor:
+            assert not {'includedThreadIds', 'modelProviders', 'sourceKinds', 'cwd'} & params.keys()
+        else:
+            assert 'cwd' not in params and 0 < len(params['includedThreadIds']) <= 100
+            assert params['modelProviders'] == [] and set(params['sourceKinds']) == {
+                'cli', 'vscode', 'exec', 'appServer', 'subAgent', 'subAgentReview', 'subAgentCompact',
+                'subAgentThreadSpawn', 'subAgentOther', 'unknown'}
         if case == 'unloaded-child' and ancestor == 'root-0' and not threads['child-a']['turns']:
             # The child reappears before the loaded list is read.
             event('thread/closed', threadId='child-a')
@@ -208,11 +225,12 @@ for raw in sys.stdin:
         result = page([thread(t) for t, data in threads.items()
                        if params['archived'] == (t in archived)
                        and (t in archived or data['turns'] or data.get('materialized'))
-                       and (descends(t, ancestor) if ancestor else data['cwd'] in params['cwd'])], params)
-        if case == 'late-close-child' and close_terminal_lists == 4 and ancestor == 'root-0' and params['archived']:
-            # Appear only after the last freeze-family response has been assembled.
+                       and (descends(t, ancestor) if ancestor else t in params['includedThreadIds'])], params)
+        if case == 'late-close-child' and close_terminal_lists == 3 and ancestor == 'root-0' and params['archived']:
+            # Appear during the final close snapshot, after freeze was confirmed.
             threads['child-a'] = {'turns': [], 'cwd': threads[ancestor]['cwd'], 'parent': ancestor,
                                   'session': ancestor, 'materialized': True}
+            event('thread/started', thread=thread('child-a'))
     elif method == 'thread/loaded/list':
         loaded = [t for t in threads if t not in unloaded]
         if case == 'lost' and threads.get('root-0', {}).get('turns'):
@@ -224,13 +242,14 @@ for raw in sys.stdin:
         assert not params.get('includeTurns')
         result = {'thread': thread(params['threadId'])}
     elif method == 'thread/turns/list':
+        assert params['itemsView'] == 'notLoaded'
         name = params['threadId']
         data = threads[name]
         if not (data['turns'] or data.get('materialized') or name in archived) or case == 'history-unavailable':
             send({'id': message['id'], 'error': {'code': -32600, 'message':
                   f'thread {name} is not materialized yet; thread/turns/list is unavailable before first user message'}})
             continue
-        result = page(data['turns'], params)
+        result = page([{**turn, 'items': [], 'itemsView': 'notLoaded'} for turn in reversed(data['turns'])], params)
     elif method == 'turn/interrupt':
         result = {}
         for turn in threads[params['threadId']]['turns']:
@@ -243,8 +262,7 @@ for raw in sys.stdin:
         if case in ('late-close-activity', 'late-close-child'):
             close_terminal_lists += 1
             # In the second snapshot, start a turn after its history was read.
-            if (case == 'late-close-activity' and close_terminal_lists == 6
-                    or case == 'late-close-child' and name == 'child-a' and close_terminal_lists == 7):
+            if case == 'late-close-activity' and close_terminal_lists == 4:
                 turn = {'id': 'late-turn', 'status': 'inProgress', 'items': [], 'error': None}
                 threads[name]['turns'].append(turn)
                 event('turn/started', threadId=name, turn=turn)

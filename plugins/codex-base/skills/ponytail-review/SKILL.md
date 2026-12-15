@@ -31,7 +31,9 @@ This is a report the user asked for, so give it in full.
 
 1. **Bug:** wrong result, crash, missed edge case (empty, zero, last item,
    rounding, time zones), a caller broken by the change, a fix applied in one
-   caller while the shared function stays broken.
+   caller while the shared function stays broken. At every limit, try the
+   values just below, at, and just above it. Check each result against the
+   governing rule, using an independent expected result (for example 99, 100, and 101 at a limit of 100).
 2. **Risk:** security holes (injection, weak randomness, secrets, missing
    checks on input from users), data loss (errors swallowed, writes in the
    wrong order, no transaction).

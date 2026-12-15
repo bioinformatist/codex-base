@@ -53,6 +53,7 @@ let
     hooks = true
     context_management.experimental_mode = true
     code_mode.enabled = true
+    code_mode_mcp_result_dedup = true
     default_mode_request_user_input = true
 
     [notice]

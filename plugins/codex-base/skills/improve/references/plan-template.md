@@ -88,9 +88,12 @@ alternative. Preserve IDs across revisions.>
 
 ## Review record
 
-- **Reviewed baseline**: <identity>
+- **Reviewed revision and baseline**: <exact identities for both verdicts>
+- **Independent review sources and results**: <formal review and Ponytail
+  counterexample review under the Convergence protocol>
 - **Evidence refreshed**: <paths/results>
-- **Material semantic changes**: none | <change and provenance>
+- **Material changes and finding dispositions**: none | <change, provenance
+  and disposition>
 - **Verdict**: READY | BLOCKED — <reason/input needed>
 
 ## Checkpoint lineage
@@ -165,7 +168,10 @@ Fill every row; an authority, data-flow or binding gap blocks READY.>
 
 - **Walkthrough conclusion**: <viable | BLOCKED with the exact gap>
 - **Bootstrap capabilities**: <N/A, or installed executable/coordinator/roles and present authority versus candidate-delivered behavior; explain how the installed tool can complete acceptance without relying on the upgrade>
-- **Evidence selection**: <source/configuration, existing events, static scenarios, offline fixtures or builds without model calls; runtime observations only from otherwise required normal work, unobserved behavior NOT RUN; no dedicated subscription-consuming experiments>
+- **Evidence selection**: <concrete error cheaper evidence would miss;
+  whether observation changes the outcome; user-required steps; direct
+  observations needed and equivalent evidence for other claims. Use runtime
+  observations from otherwise required work and mark the rest NOT RUN.>
 
 ### Stronger verification (conditional)
 
@@ -204,7 +210,9 @@ inputs, name original images and verified candidate collection evidence.>
 }
 ```
 
-<One gate block is the check ledger. Classify each gate once as implementation
+<One gate block is the check ledger. Split checks with different invalidation
+conditions so evidence can be reused when its inputs still match. Keep
+`always-invalidated` where the check requires fresh evidence. Classify each gate once as implementation
 gate, deferred acceptance, or observation. Check gates require structured
 artifact evidence; review gates are produced by independent review. All
 implementation gates belong in requiredEvidence. Unknown invalidation mappings
