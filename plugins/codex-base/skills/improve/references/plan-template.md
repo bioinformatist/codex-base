@@ -26,6 +26,17 @@ already has another purpose, numbered in recommended execution order.
 > `ponytail=simplified` on the step and put finding dispositions in notes. STOP
 > if a finding conflicts with a settled requirement.
 >
+> On the first pass and every revision, finish the code/test edits and Ponytail
+> simplification, then run the planned scoped formatter after the last relevant
+> edit. Inspect the resulting diff and rerun affected required checks before
+> handing off for freeze and capture. Use the planned command even without
+> Git hooks. Preserve unrelated edits and skip formatting when rewrites are
+> forbidden or the project has no convention. If the tool is missing or cannot
+> write safely within scope, STOP when local completion is required and defer
+> only when the Engineering contract permits it. Do not install tools, change
+> persistent configuration, enable hooks or expand writes. Report actual
+> commands, targets, results, failures and omissions.
+>
 > **Drift check (run first)**: `<exact command comparing Planned-at SHA through
 > HEAD across every Modification scope and Evidence/drift path>` → no relevant
 > drift, or the live state matches the Current state after explicit comparison.
@@ -144,6 +155,7 @@ plan BLOCKED; after approval add its paths and checks to this plan.>
 
 | Concern | Planned change trigger | Requirement or command | Repository evidence | Expected result | Contract edit |
 |---|---|---|---|---|---|
+| Formatting | <affected files/N/A> | <scoped command, tool/config and pin if any, or N/A> | <project convention, tool availability in isolation and any dev shell or hook dependency> | <expected diff and existing local requirement or permitted CI deferral if unavailable or unsafe> | <...> |
 | Build/generated artifacts | <trigger/N/A> | <command/N/A> | <path/rule> | <result> | <no/pending approval/approved> |
 | Test/lint/type | <trigger/N/A> | <command/N/A> | <path/rule> | <result> | <...> |
 | CI/policy/classifier | <trigger/N/A> | <gate/N/A> | <path/rule> | <result> | <...> |
@@ -259,6 +271,10 @@ An asynchronous handoff requires a resumable Checkpoint and exact ID.>
 ### Step 1: <Imperative title>
 
 <Exact files/symbols, target behavior/code shape, and bounded action.>
+
+<For affected code/test edits, name when to run the scoped formatting command
+from the Engineering contract after Ponytail, which files it may write, and
+which required checks its diff invalidates. Apply on revisions too.>
 
 **Verify**: `<exact command>` → <expected result>
 

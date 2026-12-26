@@ -183,6 +183,15 @@ Each row names the trigger, requirement or exact check, repository evidence,
 expected result, and whether a contract edit is unnecessary, pending approval,
 or approved. Mark a concern not applicable only with evidence.
 
+For applicable code edits, discover the project's formatter, configuration,
+pinned version if any, and supported file- or change-scoped invocation. Check
+availability in the actual isolated environment, including dependencies on a
+dev shell or Git hooks. Put the command, authorized targets, timing and existing
+rules for local completion or permitted CI deferral in the Engineering contract
+and edit steps. Formatting is part of editing. Apply the project's verification
+requirements separately. If there is no project formatting convention, leave
+the tool and convention choices to the project.
+
 Run state-sensitive checks in an evidence-preserving order. If a build, cache,
 installation, deployment, or other local state can hide the delta being checked,
 capture clean base/head evidence first or use an isolated equivalent. Changing

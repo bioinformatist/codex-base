@@ -439,3 +439,24 @@ future session, G1 approval or G2 success. No model experiment was run.
 | Rate-limit simulation and two delivered emails | Error classification and delivery, respectively | Observe backoff and retry for the same request |
 | Verified compression-library capability and a candidate export | Reuse capability evidence if the source, library, platform, build options and parameters match | Actually extract the candidate export |
 | Diagnostic mode bypasses client output extraction | Internal routing if the routing conditions match | Verify the original client separately. If full-path acceptance is required and the observation is missing, BLOCK |
+
+## Scoped formatting: static scenario walkthrough
+
+The inputs below are hypothetical. References point to `config/AGENTS.md` and
+the named Improve references under `src/improve/references/`. Each conclusion
+traces the intended behavior in the text. Runtime observation is NOT RUN for
+every row.
+
+| Input | Applicable clause | Expected behavior and static conclusion |
+|---|---|---|
+| Ordinary code edit with downstream CI-first instructions | `config/AGENTS.md` → Working Style | Formatting is an authorized edit using the configured tool. Leave duplicate verification to CI and respect project-specific instructions. |
+| Standalone plugin without Home Manager instructions | `planning-contract.md` → Engineering contract, `plan-template.md` → Engineering contract and Steps | The approved plan carries the scoped command, targets, timing, environment and handling of unavailable formatting into execution. |
+| No Git hooks in the isolated worktree, configured tool available | `closing-the-loop.md` → Start one connected task | Run the project's scoped command directly. The presence of a hook in the main checkout is insufficient. |
+| Initial Rust edit adds a long method chain, revision adds a negative test | `plan-template.md` → Executor instructions and Steps, `closing-the-loop.md` → Independent formal review | On both passes, format after final edits and Ponytail, inspect the diff and rerun affected required checks. |
+| Formatter missing | `plan-template.md` → Engineering contract, `closing-the-loop.md` → Start one connected task | Report the missing tool and STOP the affected work if local formatting is required. Record pending CI acceptance where allowed. |
+| Formatter runs and returns an error | `closing-the-loop.md` → Start one connected task | Preserve the command, diagnostics and unmet requirements. Record the execution as failed. |
+| Formatter only rewrites the whole repository, or a target file has unrelated dirty edits that cannot be preserved | `closing-the-loop.md` → Start one connected task | Skip unsafe writes and follow the project's existing local requirement or permitted deferral. |
+| Read-only request, explicit rewrite ban or no project convention | `closing-the-loop.md` → Start one connected task | Skip formatting without adding a formatter or extra writes. |
+| Revision reruns a whole-directory generator | `closing-the-loop.md` → Freeze and capture | Permit replacement with a previously verified task-output baseline. Stop on differences from that baseline or extra unknown, untracked or ignored content. |
+| Regeneration on revision finishes, then the native turn is confirmed interrupted without a report | `closing-the-loop.md` → Freeze and capture and Independent formal review | Check native eligibility and confirmed writer termination, verify outputs and available evidence, and capture for review only under the existing rules. Missing required evidence blocks review. |
+| A revision or the one permitted controller repair changes a frozen candidate | `closing-the-loop.md` → Independent formal review | Apply scoped formatting to affected files, freeze and recapture, bind current evidence, and obtain new independent approval. |
