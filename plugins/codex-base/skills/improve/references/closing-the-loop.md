@@ -78,6 +78,18 @@ Finding with certainty, Evidence and Next before changing questions. Report
 actual checks, omissions and risks in the executor JSON. Pure verification,
 read-only and documentation-only steps need no code simplification pass.
 
+On each implementation or revision, run the planned project formatter after
+the final relevant edits and Ponytail changes. Use the scoped command directly
+when Git hooks are absent. Review the resulting diff and rerun affected
+required checks. Keep formatting writes within authorized files and preserve
+unrelated edits. Skip formatting for read-only work, explicit rewrite bans or
+projects without a formatting convention. Do not expand writes, install tools,
+change persistent configuration or enable a hook suite to make formatting run.
+If the tool is missing or cannot write safely within scope, record the reason
+and use the existing STOP rules when local completion is required. Defer to CI
+only where the project permits it. Report a command that ran and failed as a
+failure, with its diagnostics and unmet requirements.
+
 ## Freeze and capture
 
 ```json
@@ -113,8 +125,17 @@ environment, commands and results. Reuse evidence only with a complete unchanged
 input/environment mapping. Uncertainty invalidates the affected check; a changed
 candidate always needs new approval.
 
-Finish generation before freeze and capture. Run a Git-dependent synchronization
-check in the frozen workspace after capture and confirm the candidate is
+Before capturing a normal `COMPLETE` implementation, check the executor report
+for actual formatter commands, targets, results and omissions against the plan.
+For an eligible native-confirmed failure or interruption without a complete
+report, verify the workspace and available evidence under the existing recovery
+rules. Required evidence still applies.
+
+Finish generation before freeze and capture. Before replacing a generated
+directory, verify contents and modes against the planned baseline or previously
+verified output of this task. Stop on extra changes or unknown, untracked or
+ignored content. Run a Git-dependent synchronization check in the frozen
+workspace after capture and confirm the candidate is
 unchanged before export. A package made before capture needs verified
 unchanged-input binding or a rebuild from the export. A written freeze procedure
 does not prove that real agents or terminals stopped; unknown termination
@@ -147,6 +168,11 @@ Write `dossier.notes` in three parts:
 1. Verified materials and inputs, with sources and the limits of each conclusion.
 2. Questions still needing independent judgment.
 3. Changes to the candidate or other inputs.
+
+For applicable formatting, include the verified commands, targets, results
+and omissions or the available recovery evidence. The reviewer checks that the
+final affected files are covered, writes stayed within scope and any omissions
+follow the approved requirements.
 
 The reviewer also receives
 a mechanical summary of current validated gate/status/artifact paths and hashes,
@@ -209,8 +235,9 @@ Only complete valid `APPROVE` with exact unique coverage grants approval.
 {"op":"turn","prompt":"Apply these reviewed in-scope findings: ..."}
 ```
 
-Freeze, capture, rerun affected checks and review again. Stop before review if
-a required check is missing. During review, use `BLOCK` for missing evidence
+Apply the scoped formatting procedure to affected files, then freeze, capture,
+rerun affected checks and review again. Stop before review if a required check
+is missing. During review, use `BLOCK` for missing evidence
 or conflicting acceptance criteria, with the smallest needed evidence or the
 decision owner. When criteria still apply and the connection remains valid,
 collect and rebind the evidence and start fresh independent review. A material
@@ -228,7 +255,8 @@ The coordinator adds no root or per-role attempt timer.
 Plan, candidate, settings, permissions, evidence bytes, images, review method or
 target drift invalidates approval. One deterministic main-agent gate repair is
 allowed within the approved Engineering contract; other fixes return to the
-implementation root. Recapture and rerun affected checks and review after either.
+implementation root. Apply the same formatting, recapture and review procedure
+after a repair. Bind current check evidence to the recaptured candidate.
 
 ## Commit and integrate with separate authority
 

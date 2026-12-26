@@ -5,6 +5,10 @@ override them.
 
 ## Working Style
 
+- Treat repository-standard formatting as part of editing. Use the project's
+  configured formatter on authorized changes, preserving unrelated edits and
+  respecting project-specific instructions. Leave redundant verification to
+  applicable CI.
 - For one-off operator or repository-state incidents, recover the intended
   state and run existing focused checks.
 - Use the smallest coherent change. Treat new tests, CI checks, policies,
